@@ -90,6 +90,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </Dropdown>
           </NavbarItem>
         </NavbarContent>
+
+        <NavbarMenu>
+          {menuItems.map((item, index) => (
+            <NavbarMenuItem key={`${item.name}-${index}`}>
+              <Link
+                to={item.path}
+                className="w-full flex items-center gap-3 py-2 text-foreground"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <span className="text-xl">{item.icon}</span>
+                <span>{item.name}</span>
+              </Link>
+            </NavbarMenuItem>
+          ))}
+        </NavbarMenu>
       </Navbar>
 
       {/* Main Content with Sidebar */}

@@ -1,16 +1,44 @@
-import { Button, Card, CardBody, CardFooter, CardHeader, Navbar, NavbarBrand, NavbarContent, NavbarItem, Link } from '@heroui/react'
+import { useState } from 'react'
+import { Button, Card, CardBody, CardFooter, CardHeader, Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem, Link } from '@heroui/react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  const menuItems = [
+    { name: 'Inicio', href: '#home' },
+    { name: 'Servicios', href: '#features' },
+    { name: 'Sobre ARU', href: '#about' },
+    { name: 'Contacto', href: '#contact' },
+  ]
+
+  const fadeInUp = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5 }
+  }
+
+  const staggerContainer = {
+    animate: {
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <Navbar isBordered className="bg-white/80 backdrop-blur-md">
-        <NavbarBrand>
-          <p className="font-bold text-xl sm:text-2xl text-primary">Jacha Aru Consultas</p>
-        </NavbarBrand>
+      <Navbar isBordered className="bg-white/80 backdrop-blur-md" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
+        <NavbarContent>
+          <NavbarMenuToggle className="sm:hidden" />
+          <NavbarBrand>
+            <p className="font-bold text-xl sm:text-2xl text-primary">Jacha Aru Consultas</p>
+          </NavbarBrand>
+        </NavbarContent>
+
         <NavbarContent className="hidden sm:flex gap-8" justify="center">
           <NavbarItem>
             <Link color="foreground" href="#home">Inicio</Link>
@@ -25,6 +53,7 @@ export default function LandingPage() {
             <Link color="foreground" href="#contact">Contacto</Link>
           </NavbarItem>
         </NavbarContent>
+
         <NavbarContent justify="end" className="gap-2">
           <NavbarItem className="hidden sm:flex">
             <Button color="primary" variant="bordered" onPress={() => navigate('/login')}>
@@ -38,10 +67,50 @@ export default function LandingPage() {
             </Button>
           </NavbarItem>
         </NavbarContent>
+
+        <NavbarMenu>
+          {menuItems.map((item, index) => (
+            <NavbarMenuItem key={`${item.name}-${index}`}>
+              <Link
+                href={item.href}
+                className="w-full text-foreground"
+                size="lg"
+                onPress={() => setIsMenuOpen(false)}
+              >
+                {item.name}
+              </Link>
+            </NavbarMenuItem>
+          ))}
+          <NavbarMenuItem>
+            <Button
+              color="primary"
+              variant="bordered"
+              className="w-full"
+              onPress={() => {
+                setIsMenuOpen(false)
+                navigate('/login')
+              }}
+            >
+              Iniciar Sesión
+            </Button>
+          </NavbarMenuItem>
+          <NavbarMenuItem>
+            <Button
+              color="primary"
+              className="w-full"
+              onPress={() => {
+                setIsMenuOpen(false)
+                navigate('/register')
+              }}
+            >
+              Registrarse
+            </Button>
+          </NavbarMenuItem>
+        </NavbarMenu>
       </Navbar>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8">
+      <section id="home" className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div>
@@ -143,7 +212,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100">
+      <section id="features" className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12">¿Por Qué Elegir Jacha Aru Consultas?</h2>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
@@ -168,7 +237,7 @@ export default function LandingPage() {
       </section>
 
       {/* About Section */}
-      <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
+      <section id="about" className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
         <Card className="bg-gradient-to-br from-primary-50 to-secondary-50">
           <CardBody>
             <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center p-4">
@@ -210,7 +279,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center">
+      <footer id="contact" className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center">
         <div className="max-w-7xl mx-auto">
           <p className="font-bold text-lg sm:text-xl text-primary mb-2">Jacha Aru Consultas</p>
           <p className="text-sm sm:text-base text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
