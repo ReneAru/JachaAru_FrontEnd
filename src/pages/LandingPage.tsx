@@ -294,7 +294,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100">
+      <section id="features" className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100 scroll-mt-16">
         <div className="max-w-7xl mx-auto">
           <motion.h2
             className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12"
@@ -345,7 +345,7 @@ export default function LandingPage() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
+      <section id="about" className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto scroll-mt-16">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -433,7 +433,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer id="contact" className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center">
+      <footer id="contact" className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center scroll-mt-16">
         <div className="max-w-7xl mx-auto">
           <p className="font-bold text-lg sm:text-xl text-primary mb-2">Jacha Aru Consultas</p>
           <p className="text-sm sm:text-base text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
