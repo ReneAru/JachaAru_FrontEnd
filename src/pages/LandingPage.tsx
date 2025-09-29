@@ -110,112 +110,208 @@ export default function LandingPage() {
       </Navbar>
 
       {/* Hero Section */}
-      <section id="home" className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8">
+      <section id="home" className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
-            <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">Jacha Aru Consultas</h1>
-              <p className="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 text-white/95">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <motion.h1
+                className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                Jacha Aru Consultas
+              </motion.h1>
+              <motion.p
+                className="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 text-white/95"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+              >
                 Plataforma de gestión de consultas de investigación para Fundación ARU.
                 Accede a datos estadísticos de Bolivia con el respaldo de investigadores expertos.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+              </motion.p>
+              <motion.div
+                className="flex flex-col sm:flex-row gap-3 sm:gap-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.6 }}
+              >
                 <Button size="lg" className="bg-white text-primary-600 font-semibold w-full sm:w-auto" onPress={() => navigate('/register')}>
                   Comenzar Ahora
                 </Button>
                 <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto">
                   Conocer Más
                 </Button>
-              </div>
-            </div>
-            <div className="hidden md:flex justify-center items-center text-9xl opacity-20">
+              </motion.div>
+            </motion.div>
+            <motion.div
+              className="hidden md:flex justify-center items-center text-9xl opacity-20"
+              initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+              animate={{ opacity: 0.2, scale: 1, rotate: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
               📊
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* Consultation Types */}
-      <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-4">Tres Formas de Acceder a Datos de Investigación</h2>
-        <p className="text-center text-gray-600 mb-8 sm:mb-12 max-w-2xl mx-auto px-4">
+      <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto scroll-mt-16">
+        <motion.h2
+          className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-4"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          Tres Formas de Acceder a Datos de Investigación
+        </motion.h2>
+        <motion.p
+          className="text-center text-gray-600 mb-8 sm:mb-12 max-w-2xl mx-auto px-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
           Elige el tipo de consulta que mejor se adapte a tus necesidades de investigación
-        </p>
+        </motion.p>
 
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
-          <Card className="p-2">
-            <CardHeader className="flex-col items-center pb-0">
-              <div className="text-6xl mb-4">⚡</div>
-              <h3 className="text-2xl font-bold">Consulta Rápida</h3>
-            </CardHeader>
-            <CardBody className="text-center">
-              <p className="text-gray-600 mb-4">
-                Solicitudes simples de datos usando filtros predefinidos. Respuesta rápida para reportes estándar.
-              </p>
-              <ul className="text-left text-gray-600 space-y-2">
-                <li>• Filtros predefinidos</li>
-                <li>• Tiempo de respuesta: 1-2 días</li>
-                <li>• Ideal para reportes estándar</li>
-              </ul>
-            </CardBody>
-            <CardFooter>
-              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
-                Crear Consulta Rápida
-              </Button>
-            </CardFooter>
-          </Card>
+        <motion.div
+          className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8"
+          variants={staggerContainer}
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
+        >
+          <motion.div variants={fadeInUp}>
+            <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Card className="p-2">
+                <CardHeader className="flex-col items-center pb-0">
+                  <motion.div
+                    className="text-6xl mb-4"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ type: "spring", delay: 0.2 }}
+                  >
+                    ⚡
+                  </motion.div>
+                  <h3 className="text-2xl font-bold">Consulta Rápida</h3>
+                </CardHeader>
+                <CardBody className="text-center">
+                  <p className="text-gray-600 mb-4">
+                    Solicitudes simples de datos usando filtros predefinidos. Respuesta rápida para reportes estándar.
+                  </p>
+                  <ul className="text-left text-gray-600 space-y-2">
+                    <li>• Filtros predefinidos</li>
+                    <li>• Tiempo de respuesta: 1-2 días</li>
+                    <li>• Ideal para reportes estándar</li>
+                  </ul>
+                </CardBody>
+                <CardFooter>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                    Crear Consulta Rápida
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          </motion.div>
 
-          <Card className="p-2">
-            <CardHeader className="flex-col items-center pb-0">
-              <div className="text-6xl mb-4">🔍</div>
-              <h3 className="text-2xl font-bold">Consulta Filtrada</h3>
-            </CardHeader>
-            <CardBody className="text-center">
-              <p className="text-gray-600 mb-4">
-                Solicitudes con criterios de filtrado personalizados. Asignada a investigadores especializados.
-              </p>
-              <ul className="text-left text-gray-600 space-y-2">
-                <li>• Filtros personalizados</li>
-                <li>• Tiempo de respuesta: 3-5 días</li>
-                <li>• Asignación de investigador</li>
-              </ul>
-            </CardBody>
-            <CardFooter>
-              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
-                Crear Consulta Filtrada
-              </Button>
-            </CardFooter>
-          </Card>
+          <motion.div variants={fadeInUp}>
+            <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Card className="p-2">
+                <CardHeader className="flex-col items-center pb-0">
+                  <motion.div
+                    className="text-6xl mb-4"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ type: "spring", delay: 0.3 }}
+                  >
+                    🔍
+                  </motion.div>
+                  <h3 className="text-2xl font-bold">Consulta Filtrada</h3>
+                </CardHeader>
+                <CardBody className="text-center">
+                  <p className="text-gray-600 mb-4">
+                    Solicitudes con criterios de filtrado personalizados. Asignada a investigadores especializados.
+                  </p>
+                  <ul className="text-left text-gray-600 space-y-2">
+                    <li>• Filtros personalizados</li>
+                    <li>• Tiempo de respuesta: 3-5 días</li>
+                    <li>• Asignación de investigador</li>
+                  </ul>
+                </CardBody>
+                <CardFooter>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                    Crear Consulta Filtrada
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          </motion.div>
 
-          <Card className="p-2">
-            <CardHeader className="flex-col items-center pb-0">
-              <div className="text-6xl mb-4">🎯</div>
-              <h3 className="text-2xl font-bold">Consulta Compleja</h3>
-            </CardHeader>
-            <CardBody className="text-center">
-              <p className="text-gray-600 mb-4">
-                Análisis personalizado e investigación a medida. Incluye metodología detallada y documentación.
-              </p>
-              <ul className="text-left text-gray-600 space-y-2">
-                <li>• Análisis personalizado</li>
-                <li>• Tiempo de respuesta: 7-14 días</li>
-                <li>• Ficha metodológica incluida</li>
-              </ul>
-            </CardBody>
-            <CardFooter>
-              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
-                Crear Consulta Compleja
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+          <motion.div variants={fadeInUp}>
+            <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Card className="p-2">
+                <CardHeader className="flex-col items-center pb-0">
+                  <motion.div
+                    className="text-6xl mb-4"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ type: "spring", delay: 0.4 }}
+                  >
+                    🎯
+                  </motion.div>
+                  <h3 className="text-2xl font-bold">Consulta Compleja</h3>
+                </CardHeader>
+                <CardBody className="text-center">
+                  <p className="text-gray-600 mb-4">
+                    Análisis personalizado e investigación a medida. Incluye metodología detallada y documentación.
+                  </p>
+                  <ul className="text-left text-gray-600 space-y-2">
+                    <li>• Análisis personalizado</li>
+                    <li>• Tiempo de respuesta: 7-14 días</li>
+                    <li>• Ficha metodológica incluida</li>
+                  </ul>
+                </CardBody>
+                <CardFooter>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                    Crear Consulta Compleja
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* Features */}
       <section id="features" className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12">¿Por Qué Elegir Jacha Aru Consultas?</h2>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+          <motion.h2
+            className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            ¿Por Qué Elegir Jacha Aru Consultas?
+          </motion.h2>
+          <motion.div
+            className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
             {[
               { icon: '👨‍🔬', title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
               { icon: '⚡', title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
@@ -224,57 +320,115 @@ export default function LandingPage() {
               { icon: '🔒', title: 'Plataforma Segura', desc: 'Autenticación JWT y protección de datos personales' },
               { icon: '📖', title: 'Documentación Completa', desc: 'Metodología y fuentes claramente documentadas' },
             ].map((feature, idx) => (
-              <Card key={idx} className="text-center p-4">
-                <CardBody>
-                  <div className="text-5xl mb-4">{feature.icon}</div>
-                  <h4 className="text-xl font-semibold mb-2">{feature.title}</h4>
-                  <p className="text-gray-600">{feature.desc}</p>
-                </CardBody>
-              </Card>
+              <motion.div key={idx} variants={fadeInUp}>
+                <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
+                  <Card className="text-center p-4 h-full">
+                    <CardBody>
+                      <motion.div
+                        className="text-5xl mb-4"
+                        initial={{ scale: 0, rotate: -180 }}
+                        whileInView={{ scale: 1, rotate: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ type: "spring", delay: idx * 0.1 }}
+                      >
+                        {feature.icon}
+                      </motion.div>
+                      <h4 className="text-xl font-semibold mb-2">{feature.title}</h4>
+                      <p className="text-gray-600">{feature.desc}</p>
+                    </CardBody>
+                  </Card>
+                </motion.div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* About Section */}
       <section id="about" className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
-        <Card className="bg-gradient-to-br from-primary-50 to-secondary-50">
-          <CardBody>
-            <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center p-4">
-              <div className="text-6xl sm:text-9xl opacity-30 text-center">🏛️</div>
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
-                <p className="text-gray-700 mb-4">
-                  Fundación ARU es una institución boliviana dedicada a la investigación económica y social.
-                  Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestra plataforma de gestión
-                  de datos de investigación que permite a investigadores solicitar, gestionar y recibir consultas estadísticas.
-                </p>
-                <p className="text-gray-700 mb-6">
-                  Con más de una década de experiencia, proporcionamos datos confiables y análisis rigurosos
-                  para apoyar la toma de decisiones basada en evidencia.
-                </p>
-                <Button color="primary">Conocer Más</Button>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <Card className="bg-gradient-to-br from-primary-50 to-secondary-50">
+            <CardBody>
+              <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center p-4">
+                <motion.div
+                  className="text-6xl sm:text-9xl opacity-30 text-center"
+                  initial={{ opacity: 0, rotate: -20 }}
+                  whileInView={{ opacity: 0.3, rotate: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8 }}
+                >
+                  🏛️
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.2 }}
+                >
+                  <h2 className="text-2xl sm:text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
+                  <p className="text-gray-700 mb-4">
+                    Fundación ARU es una institución boliviana dedicada a la investigación económica y social.
+                    Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestra plataforma de gestión
+                    de datos de investigación que permite a investigadores solicitar, gestionar y recibir consultas estadísticas.
+                  </p>
+                  <p className="text-gray-700 mb-6">
+                    Con más de una década de experiencia, proporcionamos datos confiables y análisis rigurosos
+                    para apoyar la toma de decisiones basada en evidencia.
+                  </p>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button color="primary">Conocer Más</Button>
+                  </motion.div>
+                </motion.div>
               </div>
-            </div>
-          </CardBody>
-        </Card>
+            </CardBody>
+          </Card>
+        </motion.div>
       </section>
 
       {/* CTA Section */}
       <section className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-900 text-white text-center">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">¿Listo para Comenzar?</h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-6 sm:mb-8 px-4">
+          <motion.h2
+            className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            ¿Listo para Comenzar?
+          </motion.h2>
+          <motion.p
+            className="text-base sm:text-lg md:text-xl text-gray-300 mb-6 sm:mb-8 px-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             Accede a los datos de investigación de Bolivia con el respaldo de expertos
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
-            <Button size="lg" color="primary" className="w-full sm:w-auto" onPress={() => navigate('/register')}>
-              Crear Cuenta
-            </Button>
-            <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/catalog')}>
-              Explorar Catálogo
-            </Button>
-          </div>
+          </motion.p>
+          <motion.div
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+          >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button size="lg" color="primary" className="w-full sm:w-auto" onPress={() => navigate('/register')}>
+                Crear Cuenta
+              </Button>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/catalog')}>
+                Explorar Catálogo
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
