@@ -18,10 +18,10 @@ export default function LoginPage() {
       {/* Header */}
       <div className="bg-white border-b p-4">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-primary">Jacha Aru Consultas</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-gray-600">¿No tienes cuenta?</span>
-            <Button color="primary" onPress={() => navigate('/register')}>
+          <h1 className="text-xl sm:text-2xl font-bold text-primary">Jacha Aru Consultas</h1>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <span className="text-sm sm:text-base text-gray-600 hidden sm:inline">¿No tienes cuenta?</span>
+            <Button color="primary" size="sm" className="sm:size-md" onPress={() => navigate('/register')}>
               Registrarse
             </Button>
           </div>
@@ -29,12 +29,12 @@ export default function LoginPage() {
       </div>
 
       {/* Login Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <Card className="w-full max-w-md shadow-lg">
-          <CardBody className="gap-6 p-8">
+          <CardBody className="gap-6 p-4 sm:p-8">
             <div className="text-center mb-4">
-              <h2 className="text-3xl font-bold mb-2">Bienvenido de Vuelta</h2>
-              <p className="text-gray-600">Inicia sesión para acceder a tu cuenta</p>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido de Vuelta</h2>
+              <p className="text-sm sm:text-base text-gray-600">Inicia sesión para acceder a tu cuenta</p>
             </div>
 
             <form onSubmit={handleLogin} className="flex flex-col gap-4">

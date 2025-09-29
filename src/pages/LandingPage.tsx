@@ -9,7 +9,7 @@ export default function LandingPage() {
       {/* Header */}
       <Navbar isBordered className="bg-white/80 backdrop-blur-md">
         <NavbarBrand>
-          <p className="font-bold text-2xl text-primary">Jacha Aru Consultas</p>
+          <p className="font-bold text-xl sm:text-2xl text-primary">Jacha Aru Consultas</p>
         </NavbarBrand>
         <NavbarContent className="hidden sm:flex gap-8" justify="center">
           <NavbarItem>
@@ -25,40 +25,41 @@ export default function LandingPage() {
             <Link color="foreground" href="#contact">Contacto</Link>
           </NavbarItem>
         </NavbarContent>
-        <NavbarContent justify="end">
-          <NavbarItem>
+        <NavbarContent justify="end" className="gap-2">
+          <NavbarItem className="hidden sm:flex">
             <Button color="primary" variant="bordered" onPress={() => navigate('/login')}>
               Iniciar Sesión
             </Button>
           </NavbarItem>
           <NavbarItem>
-            <Button color="primary" onPress={() => navigate('/register')}>
-              Registrarse
+            <Button color="primary" size="sm" className="sm:size-md" onPress={() => navigate('/register')}>
+              <span className="hidden sm:inline">Registrarse</span>
+              <span className="sm:hidden">Registrar</span>
             </Button>
           </NavbarItem>
         </NavbarContent>
       </Navbar>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-20 px-8">
+      <section className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div>
-              <h1 className="text-5xl font-bold mb-4">Jacha Aru Consultas</h1>
-              <p className="text-xl mb-8 text-white/95">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">Jacha Aru Consultas</h1>
+              <p className="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 text-white/95">
                 Plataforma de gestión de consultas de investigación para Fundación ARU.
                 Accede a datos estadísticos de Bolivia con el respaldo de investigadores expertos.
               </p>
-              <div className="flex gap-4">
-                <Button size="lg" className="bg-white text-primary-600 font-semibold" onPress={() => navigate('/register')}>
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <Button size="lg" className="bg-white text-primary-600 font-semibold w-full sm:w-auto" onPress={() => navigate('/register')}>
                   Comenzar Ahora
                 </Button>
-                <Button size="lg" variant="bordered" className="border-white text-white">
+                <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto">
                   Conocer Más
                 </Button>
               </div>
             </div>
-            <div className="flex justify-center items-center text-9xl opacity-20">
+            <div className="hidden md:flex justify-center items-center text-9xl opacity-20">
               📊
             </div>
           </div>
@@ -66,13 +67,13 @@ export default function LandingPage() {
       </section>
 
       {/* Consultation Types */}
-      <section className="py-16 px-8 max-w-7xl mx-auto">
-        <h2 className="text-4xl font-bold text-center mb-4">Tres Formas de Acceder a Datos de Investigación</h2>
-        <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
+      <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-4">Tres Formas de Acceder a Datos de Investigación</h2>
+        <p className="text-center text-gray-600 mb-8 sm:mb-12 max-w-2xl mx-auto px-4">
           Elige el tipo de consulta que mejor se adapte a tus necesidades de investigación
         </p>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
           <Card className="p-2">
             <CardHeader className="flex-col items-center pb-0">
               <div className="text-6xl mb-4">⚡</div>
@@ -142,10 +143,10 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="py-16 px-8 bg-gray-100">
+      <section className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-100">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-12">¿Por Qué Elegir Jacha Aru Consultas?</h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-8 sm:mb-12">¿Por Qué Elegir Jacha Aru Consultas?</h2>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {[
               { icon: '👨‍🔬', title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
               { icon: '⚡', title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
@@ -167,13 +168,13 @@ export default function LandingPage() {
       </section>
 
       {/* About Section */}
-      <section className="py-16 px-8 max-w-7xl mx-auto">
+      <section className="py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
         <Card className="bg-gradient-to-br from-primary-50 to-secondary-50">
           <CardBody>
-            <div className="grid md:grid-cols-2 gap-8 items-center p-4">
-              <div className="text-9xl opacity-30 text-center">🏛️</div>
+            <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center p-4">
+              <div className="text-6xl sm:text-9xl opacity-30 text-center">🏛️</div>
               <div>
-                <h2 className="text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
                 <p className="text-gray-700 mb-4">
                   Fundación ARU es una institución boliviana dedicada a la investigación económica y social.
                   Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestra plataforma de gestión
@@ -191,17 +192,17 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 px-8 bg-gray-900 text-white text-center">
+      <section className="py-12 sm:py-16 px-4 sm:px-8 bg-gray-900 text-white text-center">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-4xl font-bold mb-4">¿Listo para Comenzar?</h2>
-          <p className="text-xl text-gray-300 mb-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">¿Listo para Comenzar?</h2>
+          <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-6 sm:mb-8 px-4">
             Accede a los datos de investigación de Bolivia con el respaldo de expertos
           </p>
-          <div className="flex gap-4 justify-center">
-            <Button size="lg" color="primary" onPress={() => navigate('/register')}>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4">
+            <Button size="lg" color="primary" className="w-full sm:w-auto" onPress={() => navigate('/register')}>
               Crear Cuenta
             </Button>
-            <Button size="lg" variant="bordered" className="border-white text-white" onPress={() => navigate('/catalog')}>
+            <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/catalog')}>
               Explorar Catálogo
             </Button>
           </div>
@@ -209,11 +210,11 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-100 py-8 px-8 text-center">
+      <footer className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center">
         <div className="max-w-7xl mx-auto">
-          <p className="font-bold text-xl text-primary mb-2">Jacha Aru Consultas</p>
-          <p className="text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
-          <div className="flex gap-6 justify-center text-gray-600">
+          <p className="font-bold text-lg sm:text-xl text-primary mb-2">Jacha Aru Consultas</p>
+          <p className="text-sm sm:text-base text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center text-gray-600 text-sm sm:text-base">
             <Link href="#">Términos de Servicio</Link>
             <Link href="#">Política de Privacidad</Link>
             <Link href="#">Contacto</Link>

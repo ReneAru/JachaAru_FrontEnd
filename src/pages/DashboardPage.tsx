@@ -21,71 +21,72 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Bienvenido, Juan Pérez</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido, Juan Pérez</h1>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <Card>
-            <CardBody className="text-center">
-              <div className="text-4xl font-bold text-primary mb-2">24</div>
-              <div className="text-gray-600">Total Consultas</div>
+            <CardBody className="text-center py-4">
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-1 sm:mb-2">24</div>
+              <div className="text-xs sm:text-sm text-gray-600">Total Consultas</div>
             </CardBody>
           </Card>
           <Card>
-            <CardBody className="text-center">
-              <div className="text-4xl font-bold text-warning mb-2">8</div>
-              <div className="text-gray-600">Pendientes</div>
+            <CardBody className="text-center py-4">
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-warning mb-1 sm:mb-2">8</div>
+              <div className="text-xs sm:text-sm text-gray-600">Pendientes</div>
             </CardBody>
           </Card>
           <Card>
-            <CardBody className="text-center">
-              <div className="text-4xl font-bold text-secondary mb-2">12</div>
-              <div className="text-gray-600">En Progreso</div>
+            <CardBody className="text-center py-4">
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary mb-1 sm:mb-2">12</div>
+              <div className="text-xs sm:text-sm text-gray-600">En Progreso</div>
             </CardBody>
           </Card>
           <Card>
-            <CardBody className="text-center">
-              <div className="text-4xl font-bold text-success mb-2">4</div>
-              <div className="text-gray-600">Completadas</div>
+            <CardBody className="text-center py-4">
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-success mb-1 sm:mb-2">4</div>
+              <div className="text-xs sm:text-sm text-gray-600">Completadas</div>
             </CardBody>
           </Card>
         </div>
 
         {/* Recent Consultations */}
         <div>
-          <h3 className="text-2xl font-bold mb-4">Consultas Recientes</h3>
+          <h3 className="text-xl sm:text-2xl font-bold mb-4">Consultas Recientes</h3>
           <Card>
-            <CardBody>
-              <Table aria-label="Consultas recientes">
+            <CardBody className="overflow-x-auto">
+              <Table aria-label="Consultas recientes" className="min-w-full">
                 <TableHeader>
-                  <TableColumn>ID</TableColumn>
-                  <TableColumn>TIPO</TableColumn>
+                  <TableColumn className="hidden sm:table-cell">ID</TableColumn>
+                  <TableColumn className="hidden md:table-cell">TIPO</TableColumn>
                   <TableColumn>TÍTULO</TableColumn>
                   <TableColumn>ESTADO</TableColumn>
-                  <TableColumn>FECHA</TableColumn>
+                  <TableColumn className="hidden sm:table-cell">FECHA</TableColumn>
                   <TableColumn>ACCIONES</TableColumn>
                 </TableHeader>
                 <TableBody>
                   {recentConsultations.map((consultation) => (
                     <TableRow key={consultation.id}>
-                      <TableCell>#{consultation.id}</TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">#{consultation.id}</TableCell>
+                      <TableCell className="hidden md:table-cell">
                         <Chip size="sm" color="primary" variant="flat">{consultation.type}</Chip>
                       </TableCell>
-                      <TableCell>{consultation.title}</TableCell>
+                      <TableCell className="text-xs sm:text-sm">{consultation.title}</TableCell>
                       <TableCell>
-                        <Chip size="sm" color={getStatusColor(consultation.status)} variant="flat">
+                        <Chip size="sm" color={getStatusColor(consultation.status)} variant="flat" className="text-xs">
                           {consultation.status}
                         </Chip>
                       </TableCell>
-                      <TableCell>{consultation.date}</TableCell>
+                      <TableCell className="hidden sm:table-cell text-xs sm:text-sm">{consultation.date}</TableCell>
                       <TableCell>
                         <Button
                           size="sm"
                           variant="light"
+                          isIconOnly
                           onPress={() => navigate(`/consultations/${consultation.id}`)}
                         >
                           👁️
@@ -101,24 +102,24 @@ export default function DashboardPage() {
 
         {/* Quick Actions */}
         <div>
-          <h3 className="text-2xl font-bold mb-4">Acciones Rápidas</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <h3 className="text-xl sm:text-2xl font-bold mb-4">Acciones Rápidas</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <Card isPressable onPress={() => navigate('/consultations/new')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-8">
-                <div className="text-5xl mb-4">⚡</div>
-                <h4 className="text-xl font-semibold">Nueva Consulta Rápida</h4>
+              <CardBody className="text-center py-6 sm:py-8">
+                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">⚡</div>
+                <h4 className="text-lg sm:text-xl font-semibold">Nueva Consulta Rápida</h4>
               </CardBody>
             </Card>
             <Card isPressable onPress={() => navigate('/consultations/new')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-8">
-                <div className="text-5xl mb-4">🔍</div>
-                <h4 className="text-xl font-semibold">Nueva Consulta Filtrada</h4>
+              <CardBody className="text-center py-6 sm:py-8">
+                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">🔍</div>
+                <h4 className="text-lg sm:text-xl font-semibold">Nueva Consulta Filtrada</h4>
               </CardBody>
             </Card>
             <Card isPressable onPress={() => navigate('/catalog')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-8">
-                <div className="text-5xl mb-4">📖</div>
-                <h4 className="text-xl font-semibold">Explorar Catálogo</h4>
+              <CardBody className="text-center py-6 sm:py-8">
+                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">📖</div>
+                <h4 className="text-lg sm:text-xl font-semibold">Explorar Catálogo</h4>
               </CardBody>
             </Card>
           </div>

@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { Navbar, NavbarBrand, NavbarContent, NavbarItem, Button, Link as HeroLink, Avatar, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Badge } from '@heroui/react'
+import { ReactNode, useState } from 'react'
+import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem, Button, Link as HeroLink, Avatar, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Badge } from '@heroui/react'
 import { useNavigate, Link } from 'react-router-dom'
 
 interface DashboardLayoutProps {
@@ -8,18 +8,31 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const navigate = useNavigate()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  const menuItems = [
+    { name: 'Inicio', icon: '🏠', path: '/dashboard' },
+    { name: 'Mis Consultas', icon: '📊', path: '/consultations' },
+    { name: 'Nueva Consulta', icon: '➕', path: '/consultations/new' },
+    { name: 'Catálogo de Datos', icon: '📖', path: '/catalog' },
+    { name: 'Mi Perfil', icon: '👤', path: '/profile' },
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
-      <Navbar isBordered className="bg-white">
-        <NavbarBrand>
-          <Link to="/dashboard" className="font-bold text-2xl text-primary">
-            Jacha Aru Consultas
-          </Link>
-        </NavbarBrand>
+      <Navbar isBordered className="bg-white" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
+        <NavbarContent>
+          <NavbarMenuToggle className="md:hidden" />
+          <NavbarBrand>
+            <Link to="/dashboard" className="font-bold text-lg sm:text-xl md:text-2xl text-primary">
+              <span className="hidden sm:inline">Jacha Aru Consultas</span>
+              <span className="sm:hidden">Jacha Aru</span>
+            </Link>
+          </NavbarBrand>
+        </NavbarContent>
 
-        <NavbarContent className="hidden sm:flex gap-8" justify="center">
+        <NavbarContent className="hidden md:flex gap-8" justify="center">
           <NavbarItem>
             <Link to="/dashboard" className="text-foreground hover:text-primary">
               Dashboard
@@ -37,10 +50,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </NavbarItem>
         </NavbarContent>
 
-        <NavbarContent justify="end">
-          <NavbarItem>
+        <NavbarContent justify="end" className="gap-2">
+          <NavbarItem className="hidden sm:flex">
             <Badge content="3" color="danger">
-              <Button isIconOnly variant="light">
+              <Button isIconOnly variant="light" size="sm">
                 🔔
               </Button>
             </Badge>
@@ -123,7 +136,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-8 max-w-7xl">
+        <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl">
           {children}
         </main>
       </div>

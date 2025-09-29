@@ -21,10 +21,10 @@ export default function MyConsultationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
-        <h1 className="text-3xl font-bold">Mis Consultas</h1>
+      <div className="space-y-6 sm:space-y-8">
+        <h1 className="text-2xl sm:text-3xl font-bold">Mis Consultas</h1>
 
-        <Tabs aria-label="Consultas tabs">
+        <Tabs aria-label="Consultas tabs" className="overflow-x-auto">
           <Tab key="todas" title="Todas" />
           <Tab key="rapidas" title="Rápidas" />
           <Tab key="filtradas" title="Filtradas" />
@@ -32,56 +32,57 @@ export default function MyConsultationsPage() {
         </Tabs>
 
         <Card>
-          <CardBody className="gap-4">
-            <div className="grid grid-cols-3 gap-4">
-              <Input placeholder="Buscar consultas..." />
-              <Select placeholder="Todos los estados" variant="bordered">
-                <SelectItem key="pendiente" value="pendiente">Pendiente</SelectItem>
-                <SelectItem key="progreso" value="progreso">En Progreso</SelectItem>
-                <SelectItem key="completada" value="completada">Completada</SelectItem>
+          <CardBody className="gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+              <Input placeholder="Buscar consultas..." size="sm" className="sm:size-md" />
+              <Select placeholder="Todos los estados" variant="bordered" size="sm" className="sm:size-md">
+                <SelectItem key="pendiente">Pendiente</SelectItem>
+                <SelectItem key="progreso">En Progreso</SelectItem>
+                <SelectItem key="completada">Completada</SelectItem>
               </Select>
-              <Select placeholder="Ordenar por: Fecha" variant="bordered">
-                <SelectItem key="reciente" value="reciente">Fecha (más reciente)</SelectItem>
-                <SelectItem key="antigua" value="antigua">Fecha (más antigua)</SelectItem>
-                <SelectItem key="estado" value="estado">Estado</SelectItem>
+              <Select placeholder="Ordenar por: Fecha" variant="bordered" size="sm" className="sm:size-md">
+                <SelectItem key="reciente">Fecha (más reciente)</SelectItem>
+                <SelectItem key="antigua">Fecha (más antigua)</SelectItem>
+                <SelectItem key="estado">Estado</SelectItem>
               </Select>
             </div>
           </CardBody>
         </Card>
 
         <Card>
-          <CardBody>
-            <Table aria-label="Mis consultas">
+          <CardBody className="overflow-x-auto">
+            <Table aria-label="Mis consultas" className="min-w-full">
               <TableHeader>
-                <TableColumn>ID</TableColumn>
-                <TableColumn>TIPO</TableColumn>
+                <TableColumn className="hidden sm:table-cell">ID</TableColumn>
+                <TableColumn className="hidden md:table-cell">TIPO</TableColumn>
                 <TableColumn>TÍTULO</TableColumn>
-                <TableColumn>INVESTIGADOR</TableColumn>
+                <TableColumn className="hidden lg:table-cell">INVESTIGADOR</TableColumn>
                 <TableColumn>ESTADO</TableColumn>
-                <TableColumn>CREADA</TableColumn>
-                <TableColumn>COMPLETADA</TableColumn>
+                <TableColumn className="hidden md:table-cell">CREADA</TableColumn>
+                <TableColumn className="hidden lg:table-cell">COMPLETADA</TableColumn>
                 <TableColumn>ACCIONES</TableColumn>
               </TableHeader>
               <TableBody>
                 {consultations.map((consultation) => (
                   <TableRow key={consultation.id}>
-                    <TableCell>#{consultation.id}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">#{consultation.id}</TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <Chip size="sm" color="primary" variant="flat">{consultation.type}</Chip>
                     </TableCell>
-                    <TableCell>{consultation.title}</TableCell>
-                    <TableCell>{consultation.researcher}</TableCell>
+                    <TableCell className="text-xs sm:text-sm">{consultation.title}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-sm">{consultation.researcher}</TableCell>
                     <TableCell>
-                      <Chip size="sm" color={getStatusColor(consultation.status)} variant="flat">
+                      <Chip size="sm" color={getStatusColor(consultation.status)} variant="flat" className="text-xs">
                         {consultation.status}
                       </Chip>
                     </TableCell>
-                    <TableCell>{consultation.created}</TableCell>
-                    <TableCell>{consultation.completed}</TableCell>
+                    <TableCell className="hidden md:table-cell text-xs sm:text-sm">{consultation.created}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-xs sm:text-sm">{consultation.completed}</TableCell>
                     <TableCell>
                       <Button
                         size="sm"
                         variant="light"
+                        isIconOnly
                         onPress={() => navigate(`/consultations/${consultation.id}`)}
                       >
                         👁️
@@ -94,15 +95,15 @@ export default function MyConsultationsPage() {
           </CardBody>
         </Card>
 
-        <div className="flex justify-center gap-2">
-          <Button variant="bordered">← Anterior</Button>
-          <Button color="primary">1</Button>
-          <Button variant="bordered">2</Button>
-          <Button variant="bordered">3</Button>
-          <Button variant="bordered">Siguiente →</Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="bordered" size="sm" className="sm:size-md">← Anterior</Button>
+          <Button color="primary" size="sm" className="sm:size-md">1</Button>
+          <Button variant="bordered" size="sm" className="sm:size-md">2</Button>
+          <Button variant="bordered" size="sm" className="sm:size-md">3</Button>
+          <Button variant="bordered" size="sm" className="sm:size-md">Siguiente →</Button>
         </div>
 
-        <Button color="primary" size="lg" onPress={() => navigate('/consultations/new')}>
+        <Button color="primary" size="lg" className="w-full sm:w-auto" onPress={() => navigate('/consultations/new')}>
           + Nueva Consulta
         </Button>
       </div>

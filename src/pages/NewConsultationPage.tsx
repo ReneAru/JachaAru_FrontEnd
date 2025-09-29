@@ -4,29 +4,29 @@ import DashboardLayout from '../layouts/DashboardLayout'
 export default function NewConsultationPage() {
   return (
     <DashboardLayout>
-      <div className="space-y-8">
-        <h1 className="text-3xl font-bold">Crear Nueva Consulta</h1>
+      <div className="space-y-6 sm:space-y-8">
+        <h1 className="text-2xl sm:text-3xl font-bold">Crear Nueva Consulta</h1>
 
         {/* Wizard Steps */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6 sm:mb-8 overflow-x-auto">
           {['Tipo', 'Categoría', 'Filtros', 'Fechas', 'Revisar'].map((step, idx) => (
-            <div key={idx} className="flex flex-col items-center">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+            <div key={idx} className="flex flex-col items-center min-w-[60px]">
+              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm sm:text-base ${
                 idx === 0 ? 'bg-primary text-white' : 'bg-gray-300 text-gray-600'
               }`}>
                 {idx + 1}
               </div>
-              <span className="text-sm mt-2">{step}</span>
+              <span className="text-xs sm:text-sm mt-2">{step}</span>
             </div>
           ))}
         </div>
 
         {/* Step 1: Type Selection */}
         <Card>
-          <CardBody className="p-8">
-            <h2 className="text-2xl font-bold mb-6">Paso 1: Selecciona el Tipo de Consulta</h2>
+          <CardBody className="p-4 sm:p-6 md:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Paso 1: Selecciona el Tipo de Consulta</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
               <Card isPressable className="border-2 border-primary">
                 <CardBody className="text-center p-6">
                   <div className="text-6xl mb-4">⚡</div>
@@ -67,30 +67,30 @@ export default function NewConsultationPage() {
               </Card>
             </div>
 
-            <div className="flex justify-between">
-              <Button variant="bordered">Cancelar</Button>
-              <Button color="primary">Siguiente Paso →</Button>
+            <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
+              <Button variant="bordered" className="w-full sm:w-auto">Cancelar</Button>
+              <Button color="primary" className="w-full sm:w-auto">Siguiente Paso →</Button>
             </div>
           </CardBody>
         </Card>
 
         {/* Configuration Form */}
         <Card>
-          <CardBody className="p-8">
-            <h2 className="text-2xl font-bold mb-6">Configurar Filtros</h2>
+          <CardBody className="p-4 sm:p-6 md:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Configurar Filtros</h2>
 
             <form className="space-y-4">
               <Select label="Categoría *" variant="bordered" placeholder="Seleccionar categoría...">
-                <SelectItem key="economia" value="economia">Economía</SelectItem>
-                <SelectItem key="salud" value="salud">Salud</SelectItem>
-                <SelectItem key="educacion" value="educacion">Educación</SelectItem>
-                <SelectItem key="empleo" value="empleo">Empleo</SelectItem>
+                <SelectItem key="economia">Economía</SelectItem>
+                <SelectItem key="salud">Salud</SelectItem>
+                <SelectItem key="educacion">Educación</SelectItem>
+                <SelectItem key="empleo">Empleo</SelectItem>
               </Select>
 
               <Select label="Tema *" variant="bordered" placeholder="Seleccionar tema...">
-                <SelectItem key="mercado" value="mercado">Mercado Laboral</SelectItem>
-                <SelectItem key="ingresos" value="ingresos">Ingresos y Salarios</SelectItem>
-                <SelectItem key="pobreza" value="pobreza">Pobreza</SelectItem>
+                <SelectItem key="mercado">Mercado Laboral</SelectItem>
+                <SelectItem key="ingresos">Ingresos y Salarios</SelectItem>
+                <SelectItem key="pobreza">Pobreza</SelectItem>
               </Select>
 
               <Select
@@ -99,10 +99,10 @@ export default function NewConsultationPage() {
                 placeholder="Seleccionar indicadores..."
                 selectionMode="multiple"
               >
-                <SelectItem key="desempleo" value="desempleo">Tasa de Desempleo</SelectItem>
-                <SelectItem key="empleo" value="empleo">Tasa de Empleo</SelectItem>
-                <SelectItem key="pea" value="pea">Población Económicamente Activa</SelectItem>
-                <SelectItem key="salario" value="salario">Salario Promedio</SelectItem>
+                <SelectItem key="desempleo">Tasa de Desempleo</SelectItem>
+                <SelectItem key="empleo">Tasa de Empleo</SelectItem>
+                <SelectItem key="pea">Población Económicamente Activa</SelectItem>
+                <SelectItem key="salario">Salario Promedio</SelectItem>
               </Select>
 
               <div className="space-y-2">
@@ -115,14 +115,14 @@ export default function NewConsultationPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input type="date" label="Fecha de Inicio *" variant="bordered" />
                 <Input type="date" label="Fecha de Fin" variant="bordered" />
               </div>
 
-              <div className="flex justify-between mt-8">
-                <Button variant="bordered">← Anterior</Button>
-                <Button color="primary">Crear Consulta</Button>
+              <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4 mt-6 sm:mt-8">
+                <Button variant="bordered" className="w-full sm:w-auto">← Anterior</Button>
+                <Button color="primary" className="w-full sm:w-auto">Crear Consulta</Button>
               </div>
             </form>
           </CardBody>
