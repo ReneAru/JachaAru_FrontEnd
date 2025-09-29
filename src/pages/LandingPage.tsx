@@ -1,0 +1,225 @@
+import { Button, Card, CardBody, CardFooter, CardHeader, Navbar, NavbarBrand, NavbarContent, NavbarItem, Link } from '@heroui/react'
+import { useNavigate } from 'react-router-dom'
+
+export default function LandingPage() {
+  const navigate = useNavigate()
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <Navbar isBordered className="bg-white/80 backdrop-blur-md">
+        <NavbarBrand>
+          <p className="font-bold text-2xl text-primary">Jacha Aru Consultas</p>
+        </NavbarBrand>
+        <NavbarContent className="hidden sm:flex gap-8" justify="center">
+          <NavbarItem>
+            <Link color="foreground" href="#home">Inicio</Link>
+          </NavbarItem>
+          <NavbarItem>
+            <Link color="foreground" href="#features">Servicios</Link>
+          </NavbarItem>
+          <NavbarItem>
+            <Link color="foreground" href="#about">Sobre ARU</Link>
+          </NavbarItem>
+          <NavbarItem>
+            <Link color="foreground" href="#contact">Contacto</Link>
+          </NavbarItem>
+        </NavbarContent>
+        <NavbarContent justify="end">
+          <NavbarItem>
+            <Button color="primary" variant="bordered" onPress={() => navigate('/login')}>
+              Iniciar Sesión
+            </Button>
+          </NavbarItem>
+          <NavbarItem>
+            <Button color="primary" onPress={() => navigate('/register')}>
+              Registrarse
+            </Button>
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-20 px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h1 className="text-5xl font-bold mb-4">Jacha Aru Consultas</h1>
+              <p className="text-xl mb-8 text-white/95">
+                Plataforma de gestión de consultas de investigación para Fundación ARU.
+                Accede a datos estadísticos de Bolivia con el respaldo de investigadores expertos.
+              </p>
+              <div className="flex gap-4">
+                <Button size="lg" className="bg-white text-primary-600 font-semibold" onPress={() => navigate('/register')}>
+                  Comenzar Ahora
+                </Button>
+                <Button size="lg" variant="bordered" className="border-white text-white">
+                  Conocer Más
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-center items-center text-9xl opacity-20">
+              📊
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Consultation Types */}
+      <section className="py-16 px-8 max-w-7xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-4">Tres Formas de Acceder a Datos de Investigación</h2>
+        <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
+          Elige el tipo de consulta que mejor se adapte a tus necesidades de investigación
+        </p>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          <Card className="p-2">
+            <CardHeader className="flex-col items-center pb-0">
+              <div className="text-6xl mb-4">⚡</div>
+              <h3 className="text-2xl font-bold">Consulta Rápida</h3>
+            </CardHeader>
+            <CardBody className="text-center">
+              <p className="text-gray-600 mb-4">
+                Solicitudes simples de datos usando filtros predefinidos. Respuesta rápida para reportes estándar.
+              </p>
+              <ul className="text-left text-gray-600 space-y-2">
+                <li>• Filtros predefinidos</li>
+                <li>• Tiempo de respuesta: 1-2 días</li>
+                <li>• Ideal para reportes estándar</li>
+              </ul>
+            </CardBody>
+            <CardFooter>
+              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                Crear Consulta Rápida
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card className="p-2">
+            <CardHeader className="flex-col items-center pb-0">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-2xl font-bold">Consulta Filtrada</h3>
+            </CardHeader>
+            <CardBody className="text-center">
+              <p className="text-gray-600 mb-4">
+                Solicitudes con criterios de filtrado personalizados. Asignada a investigadores especializados.
+              </p>
+              <ul className="text-left text-gray-600 space-y-2">
+                <li>• Filtros personalizados</li>
+                <li>• Tiempo de respuesta: 3-5 días</li>
+                <li>• Asignación de investigador</li>
+              </ul>
+            </CardBody>
+            <CardFooter>
+              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                Crear Consulta Filtrada
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card className="p-2">
+            <CardHeader className="flex-col items-center pb-0">
+              <div className="text-6xl mb-4">🎯</div>
+              <h3 className="text-2xl font-bold">Consulta Compleja</h3>
+            </CardHeader>
+            <CardBody className="text-center">
+              <p className="text-gray-600 mb-4">
+                Análisis personalizado e investigación a medida. Incluye metodología detallada y documentación.
+              </p>
+              <ul className="text-left text-gray-600 space-y-2">
+                <li>• Análisis personalizado</li>
+                <li>• Tiempo de respuesta: 7-14 días</li>
+                <li>• Ficha metodológica incluida</li>
+              </ul>
+            </CardBody>
+            <CardFooter>
+              <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                Crear Consulta Compleja
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-16 px-8 bg-gray-100">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-4xl font-bold text-center mb-12">¿Por Qué Elegir Jacha Aru Consultas?</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { icon: '👨‍🔬', title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
+              { icon: '⚡', title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
+              { icon: '📊', title: 'Datos de Calidad', desc: 'Información verificada y actualizada de fuentes confiables' },
+              { icon: '📁', title: 'Múltiples Formatos', desc: 'Exporta resultados en CSV, Excel, PDF según tus necesidades' },
+              { icon: '🔒', title: 'Plataforma Segura', desc: 'Autenticación JWT y protección de datos personales' },
+              { icon: '📖', title: 'Documentación Completa', desc: 'Metodología y fuentes claramente documentadas' },
+            ].map((feature, idx) => (
+              <Card key={idx} className="text-center p-4">
+                <CardBody>
+                  <div className="text-5xl mb-4">{feature.icon}</div>
+                  <h4 className="text-xl font-semibold mb-2">{feature.title}</h4>
+                  <p className="text-gray-600">{feature.desc}</p>
+                </CardBody>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section className="py-16 px-8 max-w-7xl mx-auto">
+        <Card className="bg-gradient-to-br from-primary-50 to-secondary-50">
+          <CardBody>
+            <div className="grid md:grid-cols-2 gap-8 items-center p-4">
+              <div className="text-9xl opacity-30 text-center">🏛️</div>
+              <div>
+                <h2 className="text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
+                <p className="text-gray-700 mb-4">
+                  Fundación ARU es una institución boliviana dedicada a la investigación económica y social.
+                  Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestra plataforma de gestión
+                  de datos de investigación que permite a investigadores solicitar, gestionar y recibir consultas estadísticas.
+                </p>
+                <p className="text-gray-700 mb-6">
+                  Con más de una década de experiencia, proporcionamos datos confiables y análisis rigurosos
+                  para apoyar la toma de decisiones basada en evidencia.
+                </p>
+                <Button color="primary">Conocer Más</Button>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 px-8 bg-gray-900 text-white text-center">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold mb-4">¿Listo para Comenzar?</h2>
+          <p className="text-xl text-gray-300 mb-8">
+            Accede a los datos de investigación de Bolivia con el respaldo de expertos
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button size="lg" color="primary" onPress={() => navigate('/register')}>
+              Crear Cuenta
+            </Button>
+            <Button size="lg" variant="bordered" className="border-white text-white" onPress={() => navigate('/catalog')}>
+              Explorar Catálogo
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-100 py-8 px-8 text-center">
+        <div className="max-w-7xl mx-auto">
+          <p className="font-bold text-xl text-primary mb-2">Jacha Aru Consultas</p>
+          <p className="text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
+          <div className="flex gap-6 justify-center text-gray-600">
+            <Link href="#">Términos de Servicio</Link>
+            <Link href="#">Política de Privacidad</Link>
+            <Link href="#">Contacto</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
