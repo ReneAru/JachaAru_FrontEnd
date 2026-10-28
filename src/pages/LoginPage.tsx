@@ -1,50 +1,78 @@
-import { Button, Card, CardBody, Input, Checkbox, Link, Divider } from '@heroui/react'
-import { useNavigate } from 'react-router-dom'
+import { Alert, Button, Card, CardBody, Input, Link } from '@heroui/react'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
+import type { FormEvent } from 'react'
+import BrandLogo from '../components/BrandLogo'
+import { useAuth } from '../hooks/useAuth'
+import { apiError } from '../api/client'
+import { destinoDesde } from '../lib/redirect'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const { login, user } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
-  const handleLogin = (e: React.FormEvent) => {
+  const destino = destinoDesde(location.state)
+
+  if (user) return <Navigate to={destino} replace />
+
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
-    // TODO: Implement login logic
-    navigate('/dashboard')
+    setError(null)
+    setLoading(true)
+    try {
+      await login({ mail: email.trim(), pass: password })
+      navigate(destino, { replace: true })
+    } catch (err) {
+      setError(apiError(err))
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header */}
       <div className="bg-white border-b p-4">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <h1 className="text-xl sm:text-2xl font-bold text-primary">Jacha Aru Consultas</h1>
+          <Link href="/" aria-label="Jacha Aru Consultas, ir al inicio">
+            <BrandLogo />
+          </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="text-sm sm:text-base text-gray-600 hidden sm:inline">¿No tienes cuenta?</span>
-            <Button color="primary" size="sm" className="sm:size-md" onPress={() => navigate('/register')}>
+            <Button color="primary" size="sm" onPress={() => navigate('/register', { state: location.state })}>
               Registrarse
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Login Form */}
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <Card className="w-full max-w-md shadow-lg">
           <CardBody className="gap-6 p-4 sm:p-8">
-            <div className="text-center mb-4">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido de Vuelta</h2>
+            <div className="text-center mb-2">
+              <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido de Vuelta</h1>
               <p className="text-sm sm:text-base text-gray-600">Inicia sesión para acceder a tu cuenta</p>
             </div>
+
+            {params.get('expirado') === '1' && (
+              <Alert color="warning" variant="flat" title="Tu sesión expiró. Vuelve a iniciar sesión." />
+            )}
+            {error && <Alert color="danger" variant="flat" title={error} />}
 
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
               <Input
                 type="email"
                 label="Correo Electrónico"
                 placeholder="tu@email.com"
+                autoComplete="email"
                 value={email}
                 onValueChange={setEmail}
-                required
+                isRequired
                 variant="bordered"
               />
 
@@ -52,33 +80,17 @@ export default function LoginPage() {
                 type="password"
                 label="Contraseña"
                 placeholder="••••••••"
+                autoComplete="current-password"
                 value={password}
                 onValueChange={setPassword}
-                required
+                isRequired
                 variant="bordered"
               />
 
-              <div className="flex justify-between items-center">
-                <Checkbox size="sm">Recordarme</Checkbox>
-                <Link href="#" size="sm" className="text-primary">
-                  ¿Olvidaste tu contraseña?
-                </Link>
-              </div>
-
-              <Button type="submit" color="primary" size="lg" className="w-full">
+              <Button type="submit" color="primary" size="lg" className="w-full" isLoading={loading}>
                 Iniciar Sesión
               </Button>
             </form>
-
-            <Divider />
-
-            <Button
-              variant="bordered"
-              className="w-full"
-              startContent={<span className="text-xl">🔐</span>}
-            >
-              Continuar con Google
-            </Button>
 
             <div className="text-center">
               <Link href="/" className="text-gray-600" size="sm">

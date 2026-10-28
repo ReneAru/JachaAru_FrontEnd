@@ -1,6 +1,47 @@
-import { ReactNode, useState } from 'react'
-import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem, Button, Link as HeroLink, Avatar, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Badge } from '@heroui/react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import {
+  Avatar,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  NavbarItem,
+  NavbarMenu,
+  NavbarMenuItem,
+  NavbarMenuToggle,
+} from '@heroui/react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
+import { useAuth } from '../hooks/useAuth'
+import type { Rol } from '../types/api'
+import { iniciales, ROL_LABEL } from '../lib/consultas'
+
+interface NavItem {
+  name: string
+  icon: string
+  path: string
+  /** Si se define, solo estos roles ven el elemento. */
+  roles?: Rol[]
+  /** Se muestra también en la barra superior (pantallas medianas). */
+  top?: boolean
+}
+
+// Única definición de la navegación: la usan la barra lateral, el menú móvil y la barra superior.
+const NAV: NavItem[] = [
+  { name: 'Inicio', icon: '🏠', path: '/dashboard', top: true },
+  { name: 'Mis Consultas', icon: '📊', path: '/consultations', roles: ['usuario'], top: true },
+  { name: 'Consultas', icon: '📊', path: '/consultations', roles: ['admin'], top: true },
+  { name: 'Consultas Asignadas', icon: '📥', path: '/consultations', roles: ['investigador'], top: true },
+  { name: 'Nueva Consulta', icon: '➕', path: '/consultations/new' },
+  { name: 'Estadísticas', icon: '📈', path: '/estadisticas', top: true },
+  { name: 'Investigadores', icon: '👩‍🔬', path: '/investigadores' },
+  { name: 'Administración', icon: '🛠️', path: '/admin', roles: ['admin'], top: true },
+  { name: 'Mi Perfil', icon: '👤', path: '/profile' },
+]
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -8,55 +49,54 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const menuItems = [
-    { name: 'Inicio', icon: '🏠', path: '/dashboard' },
-    { name: 'Mis Consultas', icon: '📊', path: '/consultations' },
-    { name: 'Nueva Consulta', icon: '➕', path: '/consultations/new' },
-    { name: 'Catálogo de Datos', icon: '📖', path: '/catalog' },
-    { name: 'Mi Perfil', icon: '👤', path: '/profile' },
-  ]
+  const items = NAV.filter((item) => !item.roles || (user && item.roles.includes(user.rol)))
+  const nombre = user ? `${user.nombres} ${user.apellidos}` : ''
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+      isActive ? 'bg-primary-50 text-primary font-semibold' : 'hover:bg-gray-100'
+    }`
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navbar */}
-      <Navbar isBordered className="bg-white" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
+      <Navbar maxWidth="full" isBordered className="bg-white" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
         <NavbarContent>
-          <NavbarMenuToggle className="md:hidden" />
+          <NavbarMenuToggle className="lg:hidden" aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'} />
           <NavbarBrand>
-            <Link to="/dashboard" className="font-bold text-lg sm:text-xl md:text-2xl text-primary">
-              <span className="hidden sm:inline">Jacha Aru Consultas</span>
-              <span className="sm:hidden">Jacha Aru</span>
+            <Link to="/dashboard" aria-label="Jacha Aru Consultas, ir al inicio">
+              <BrandLogo />
             </Link>
           </NavbarBrand>
         </NavbarContent>
 
-        <NavbarContent className="hidden md:flex gap-8" justify="center">
-          <NavbarItem>
-            <Link to="/dashboard" className="text-foreground hover:text-primary">
-              Dashboard
-            </Link>
-          </NavbarItem>
-          <NavbarItem>
-            <Link to="/consultations" className="text-foreground hover:text-primary">
-              Mis Consultas
-            </Link>
-          </NavbarItem>
-          <NavbarItem>
-            <Link to="/catalog" className="text-foreground hover:text-primary">
-              Catálogo
-            </Link>
-          </NavbarItem>
+        <NavbarContent className="hidden md:flex lg:hidden gap-6" justify="center">
+          {items
+            .filter((item) => item.top)
+            .map((item) => (
+              <NavbarItem key={`${item.path}-${item.name}`}>
+                <NavLink
+                  to={item.path}
+                  end
+                  className={({ isActive }) => (isActive ? 'text-primary font-semibold' : 'text-foreground hover:text-primary')}
+                >
+                  {item.name}
+                </NavLink>
+              </NavbarItem>
+            ))}
         </NavbarContent>
 
         <NavbarContent justify="end" className="gap-2">
-          <NavbarItem className="hidden sm:flex">
-            <Badge content="3" color="danger">
-              <Button isIconOnly variant="light" size="sm">
-                🔔
-              </Button>
-            </Badge>
+          <NavbarItem className="hidden sm:flex flex-col items-end leading-tight">
+            <span className="text-sm font-semibold">{nombre}</span>
+            {user && <span className="text-xs text-gray-500">{ROL_LABEL[user.rol]}</span>}
           </NavbarItem>
           <NavbarItem>
             <Dropdown placement="bottom-end">
@@ -64,26 +104,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <Avatar
                   as="button"
                   className="transition-transform"
-                  name="Juan Pérez"
+                  name={iniciales(user?.nombres, user?.apellidos)}
+                  getInitials={(n) => n}
                   size="sm"
                   color="primary"
+                  aria-label={`Menú de ${nombre || 'usuario'}`}
                 />
               </DropdownTrigger>
-              <DropdownMenu aria-label="Profile Actions" variant="flat">
-                <DropdownItem key="profile" className="h-14 gap-2">
+              <DropdownMenu aria-label="Acciones de la cuenta" variant="flat">
+                <DropdownItem key="session" className="h-14 gap-2" isReadOnly textValue="Sesión iniciada">
                   <p className="font-semibold">Sesión iniciada como</p>
-                  <p className="font-semibold">juan.perez@example.com</p>
+                  <p className="text-sm text-gray-600">{user?.mail}</p>
                 </DropdownItem>
-                <DropdownItem key="settings" onPress={() => navigate('/profile')}>
+                <DropdownItem key="profile" onPress={() => navigate('/profile')}>
                   Mi Perfil
                 </DropdownItem>
                 <DropdownItem key="consultations" onPress={() => navigate('/consultations')}>
-                  Mis Consultas
+                  {user?.rol === 'investigador' ? 'Consultas Asignadas' : user?.rol === 'admin' ? 'Consultas' : 'Mis Consultas'}
                 </DropdownItem>
-                <DropdownItem key="help_and_feedback">
-                  Ayuda & Feedback
-                </DropdownItem>
-                <DropdownItem key="logout" color="danger" onPress={() => navigate('/')}>
+                <DropdownItem key="logout" color="danger" className="text-danger" onPress={handleLogout}>
                   Cerrar Sesión
                 </DropdownItem>
               </DropdownMenu>
@@ -92,68 +131,40 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </NavbarContent>
 
         <NavbarMenu>
-          {menuItems.map((item, index) => (
-            <NavbarMenuItem key={`${item.name}-${index}`}>
+          {items.map((item) => (
+            <NavbarMenuItem key={`${item.path}-${item.name}`}>
               <Link
                 to={item.path}
                 className="w-full flex items-center gap-3 py-2 text-foreground"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <span className="text-xl">{item.icon}</span>
+                <span className="text-xl" aria-hidden="true">{item.icon}</span>
                 <span>{item.name}</span>
               </Link>
             </NavbarMenuItem>
           ))}
+          <NavbarMenuItem>
+            <button type="button" className="w-full flex items-center gap-3 py-2 text-danger" onClick={handleLogout}>
+              <span className="text-xl" aria-hidden="true">🚪</span>
+              <span>Cerrar Sesión</span>
+            </button>
+          </NavbarMenuItem>
         </NavbarMenu>
       </Navbar>
 
-      {/* Main Content with Sidebar */}
       <div className="flex">
-        {/* Sidebar */}
-        <aside className="hidden lg:block w-64 bg-white border-r min-h-[calc(100vh-64px)] p-4">
-          <nav className="space-y-2">
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <span className="text-xl">🏠</span>
-              <span>Inicio</span>
-            </Link>
-            <Link
-              to="/consultations"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <span className="text-xl">📊</span>
-              <span>Mis Consultas</span>
-            </Link>
-            <Link
-              to="/consultations/new"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <span className="text-xl">➕</span>
-              <span>Nueva Consulta</span>
-            </Link>
-            <Link
-              to="/catalog"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <span className="text-xl">📖</span>
-              <span>Catálogo de Datos</span>
-            </Link>
-            <Link
-              to="/profile"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <span className="text-xl">👤</span>
-              <span>Mi Perfil</span>
-            </Link>
+        <aside className="hidden lg:block w-64 shrink-0 bg-white border-r min-h-[calc(100vh-64px)] p-4">
+          <nav className="space-y-2" aria-label="Navegación principal">
+            {items.map((item) => (
+              <NavLink key={`${item.path}-${item.name}`} to={item.path} end className={linkClass}>
+                <span className="text-xl" aria-hidden="true">{item.icon}</span>
+                <span>{item.name}</span>
+              </NavLink>
+            ))}
           </nav>
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl">
-          {children}
-        </main>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 max-w-7xl">{children}</main>
       </div>
     </div>
   )

@@ -1,17 +1,47 @@
-import { useState } from 'react'
-import { Button, Card, CardBody, CardFooter, CardHeader, Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem, Link } from '@heroui/react'
+import { useEffect, useState } from 'react'
+import { Button, Card, CardBody, CardFooter, CardHeader, Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, NavbarMenu, NavbarMenuItem, Link, Skeleton } from '@heroui/react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import BrandLogo from '../components/BrandLogo'
+import { useAuth } from '../hooks/useAuth'
+import { getResumen } from '../services/catalogo'
+import type { CatalogoResumen } from '../types/api'
+import { formatNumero } from '../lib/consultas'
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [resumen, setResumen] = useState<CatalogoResumen | null>(null)
+  const [resumenError, setResumenError] = useState(false)
+
+  useEffect(() => {
+    let activo = true
+    getResumen()
+      .then((r) => activo && setResumen(r))
+      .catch(() => activo && setResumenError(true))
+    return () => {
+      activo = false
+    }
+  }, [])
+
+  const stats = resumen
+    ? [
+        { value: formatNumero(resumen.indicadores), label: 'Indicadores' },
+        { value: formatNumero(resumen.valores), label: 'Valores publicados' },
+        { value: formatNumero(resumen.categorias), label: 'Áreas temáticas' },
+        { value: formatNumero(resumen.fuentes), label: 'Fuentes oficiales' },
+        { value: formatNumero(resumen.investigadores), label: 'Investigadores' },
+        { value: `${resumen.desde}–${resumen.hasta}`, label: 'Cobertura' },
+      ]
+    : []
 
   const menuItems = [
     { name: 'Inicio', href: '#home' },
     { name: 'Servicios', href: '#features' },
+    { name: 'Estadísticas', href: '/estadisticas' },
+    { name: 'Investigadores', href: '/investigadores' },
     { name: 'Sobre ARU', href: '#about' },
-    { name: 'Contacto', href: '#contact' },
   ]
 
   const fadeInUp = {
@@ -31,15 +61,15 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <Navbar isBordered className="bg-white/80 backdrop-blur-md" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
+      <Navbar maxWidth="xl" isBordered className="bg-white/80 backdrop-blur-md" isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen}>
         <NavbarContent>
-          <NavbarMenuToggle className="sm:hidden" />
+          <NavbarMenuToggle className="md:hidden" aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'} />
           <NavbarBrand>
-            <p className="font-bold text-xl sm:text-2xl text-primary">Jacha Aru Consultas</p>
+            <BrandLogo />
           </NavbarBrand>
         </NavbarContent>
 
-        <NavbarContent className="hidden sm:flex gap-8" justify="center">
+        <NavbarContent className="hidden md:flex gap-6 lg:gap-8" justify="center">
           <NavbarItem>
             <Link color="foreground" href="#home">Inicio</Link>
           </NavbarItem>
@@ -47,25 +77,38 @@ export default function LandingPage() {
             <Link color="foreground" href="#features">Servicios</Link>
           </NavbarItem>
           <NavbarItem>
-            <Link color="foreground" href="#about">Sobre ARU</Link>
+            <Link color="foreground" href="/estadisticas">Estadísticas</Link>
           </NavbarItem>
           <NavbarItem>
-            <Link color="foreground" href="#contact">Contacto</Link>
+            <Link color="foreground" href="/investigadores">Investigadores</Link>
+          </NavbarItem>
+          <NavbarItem>
+            <Link color="foreground" href="#about">Sobre ARU</Link>
           </NavbarItem>
         </NavbarContent>
 
         <NavbarContent justify="end" className="gap-2">
-          <NavbarItem className="hidden sm:flex">
-            <Button color="primary" variant="bordered" onPress={() => navigate('/login')}>
-              Iniciar Sesión
-            </Button>
-          </NavbarItem>
-          <NavbarItem>
-            <Button color="primary" size="sm" className="sm:size-md" onPress={() => navigate('/register')}>
-              <span className="hidden sm:inline">Registrarse</span>
-              <span className="sm:hidden">Registrar</span>
-            </Button>
-          </NavbarItem>
+          {user ? (
+            <NavbarItem>
+              <Button color="primary" onPress={() => navigate('/dashboard')}>
+                Mi panel
+              </Button>
+            </NavbarItem>
+          ) : (
+            <>
+              <NavbarItem className="hidden sm:flex">
+                <Button color="primary" variant="bordered" onPress={() => navigate('/login')}>
+                  Iniciar Sesión
+                </Button>
+              </NavbarItem>
+              <NavbarItem>
+                <Button color="primary" onPress={() => navigate('/register')}>
+                  <span className="hidden sm:inline">Registrarse</span>
+                  <span className="sm:hidden">Registrar</span>
+                </Button>
+              </NavbarItem>
+            </>
+          )}
         </NavbarContent>
 
         <NavbarMenu>
@@ -110,7 +153,7 @@ export default function LandingPage() {
       </Navbar>
 
       {/* Hero Section */}
-      <section id="home" className="bg-gradient-to-br from-primary-600 to-primary-800 text-white py-12 sm:py-20 px-4 sm:px-8 scroll-mt-16">
+      <section id="home" className="bg-gradient-to-br from-primary-600 to-primary-800 text-white pt-12 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-8 scroll-mt-16">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <motion.div
@@ -141,11 +184,11 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.6 }}
               >
-                <Button size="lg" className="bg-white text-primary-600 font-semibold w-full sm:w-auto" onPress={() => navigate('/register')}>
+                <Button size="lg" className="bg-white text-primary-600 font-semibold w-full sm:w-auto" onPress={() => navigate(user ? '/dashboard' : '/register')}>
                   Comenzar Ahora
                 </Button>
-                <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto">
-                  Conocer Más
+                <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/estadisticas')}>
+                  Explorar estadísticas
                 </Button>
               </motion.div>
             </motion.div>
@@ -158,6 +201,35 @@ export default function LandingPage() {
               📊
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Cifras del catálogo (GET /catalogo/resumen) */}
+      <section aria-label="Cifras del catálogo" className="px-4 sm:px-8 -mt-8 sm:-mt-10 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <Card className="shadow-lg">
+            <CardBody className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 p-4 sm:p-6">
+              {resumenError ? (
+                <p className="col-span-full text-center text-sm text-gray-600">
+                  No se pudieron cargar las cifras del catálogo en este momento.
+                </p>
+              ) : resumen ? (
+                stats.map((s) => (
+                  <div key={s.label} className="text-center">
+                    <div className="text-2xl sm:text-3xl font-bold text-primary">{s.value}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">{s.label}</div>
+                  </div>
+                ))
+              ) : (
+                Array.from({ length: 6 }, (_, i) => (
+                  <div key={i} className="flex flex-col items-center gap-2">
+                    <Skeleton className="h-8 w-16 rounded-lg" />
+                    <Skeleton className="h-3 w-20 rounded-lg" />
+                  </div>
+                ))
+              )}
+            </CardBody>
+          </Card>
         </div>
       </section>
 
@@ -206,16 +278,16 @@ export default function LandingPage() {
                 </CardHeader>
                 <CardBody className="text-center">
                   <p className="text-gray-600 mb-4">
-                    Solicitudes simples de datos usando filtros predefinidos. Respuesta rápida para reportes estándar.
+                    Elige un indicador, desagregación y año del catálogo y obtén el dato oficial al instante.
                   </p>
                   <ul className="text-left text-gray-600 space-y-2">
-                    <li>• Filtros predefinidos</li>
-                    <li>• Tiempo de respuesta: 1-2 días</li>
-                    <li>• Ideal para reportes estándar</li>
+                    <li>• Datos del catálogo oficial</li>
+                    <li>• Respuesta inmediata</li>
+                    <li>• Con fuente y ficha metodológica</li>
                   </ul>
                 </CardBody>
                 <CardFooter>
-                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new?tipo=rapidas')}>
                     Crear Consulta Rápida
                   </Button>
                 </CardFooter>
@@ -249,7 +321,7 @@ export default function LandingPage() {
                   </ul>
                 </CardBody>
                 <CardFooter>
-                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new?tipo=filtros')}>
                     Crear Consulta Filtrada
                   </Button>
                 </CardFooter>
@@ -283,7 +355,7 @@ export default function LandingPage() {
                   </ul>
                 </CardBody>
                 <CardFooter>
-                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new')}>
+                  <Button color="primary" className="w-full" onPress={() => navigate('/consultations/new?tipo=complejas')}>
                     Crear Consulta Compleja
                   </Button>
                 </CardFooter>
@@ -316,7 +388,7 @@ export default function LandingPage() {
               { icon: '👨‍🔬', title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
               { icon: '⚡', title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
               { icon: '📊', title: 'Datos de Calidad', desc: 'Información verificada y actualizada de fuentes confiables' },
-              { icon: '📁', title: 'Múltiples Formatos', desc: 'Exporta resultados en CSV, Excel, PDF según tus necesidades' },
+              { icon: '📈', title: 'Series Históricas', desc: 'Explora la evolución de cada indicador con gráficos y tablas por año' },
               { icon: '🔒', title: 'Plataforma Segura', desc: 'Autenticación JWT y protección de datos personales' },
               { icon: '📖', title: 'Documentación Completa', desc: 'Metodología y fuentes claramente documentadas' },
             ].map((feature, idx) => (
@@ -381,7 +453,9 @@ export default function LandingPage() {
                     para apoyar la toma de decisiones basada en evidencia.
                   </p>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button color="primary">Conocer Más</Button>
+                    <Button color="primary" onPress={() => navigate('/investigadores')}>
+                      Conocer a nuestros investigadores
+                    </Button>
                   </motion.div>
                 </motion.div>
               </div>
@@ -419,13 +493,13 @@ export default function LandingPage() {
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Button size="lg" color="primary" className="w-full sm:w-auto" onPress={() => navigate('/register')}>
-                Crear Cuenta
+              <Button size="lg" color="primary" className="w-full sm:w-auto" onPress={() => navigate(user ? '/consultations/new' : '/register')}>
+                {user ? 'Nueva Consulta' : 'Crear Cuenta'}
               </Button>
             </motion.div>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/catalog')}>
-                Explorar Catálogo
+              <Button size="lg" variant="bordered" className="border-white text-white w-full sm:w-auto" onPress={() => navigate('/estadisticas')}>
+                Explorar estadísticas
               </Button>
             </motion.div>
           </motion.div>
@@ -436,11 +510,11 @@ export default function LandingPage() {
       <footer id="contact" className="bg-gray-100 py-6 sm:py-8 px-4 sm:px-8 text-center scroll-mt-16">
         <div className="max-w-7xl mx-auto">
           <p className="font-bold text-lg sm:text-xl text-primary mb-2">Jacha Aru Consultas</p>
-          <p className="text-sm sm:text-base text-gray-600 mb-4">© 2025 Fundación ARU. Todos los derechos reservados.</p>
+          <p className="text-sm sm:text-base text-gray-600 mb-4">© {new Date().getFullYear()} Fundación ARU. Todos los derechos reservados.</p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center text-gray-600 text-sm sm:text-base">
-            <Link href="#">Términos de Servicio</Link>
-            <Link href="#">Política de Privacidad</Link>
-            <Link href="#">Contacto</Link>
+            <Link href="/estadisticas">Estadísticas</Link>
+            <Link href="/investigadores">Investigadores</Link>
+            <Link href="https://www.aru.org.bo" isExternal>Fundación ARU</Link>
           </div>
         </div>
       </footer>

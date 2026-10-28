@@ -1,5 +1,33 @@
 const { heroui } = require("@heroui/react");
 
+// Paleta institucional de Fundación ARU, tomada de su logotipo:
+// naranja ladrillo #BF480E, franjas #CC6D4A / #D88E77 / #E4B2A3 y gris de texto #3E3F3C.
+const aruNaranja = {
+  50: '#fbf3ef',
+  100: '#f6e2d9',
+  200: '#e4b2a3',
+  300: '#d88e77',
+  400: '#cc6d4a',
+  500: '#bf480e',
+  600: '#a8400d',
+  700: '#8f360b',
+  800: '#722b09',
+  900: '#552007',
+};
+
+const aruGris = {
+  50: '#f6f6f5',
+  100: '#e9e9e7',
+  200: '#d3d3d0',
+  300: '#b0b0ac',
+  400: '#85857f',
+  500: '#64645f',
+  600: '#50504c',
+  700: '#3e3f3c',
+  800: '#2e2e2c',
+  900: '#1f1f1e',
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -11,11 +39,8 @@ module.exports = {
     extend: {
       colors: {
         aru: {
-          teal: '#7EBEC5',
-          'teal-light': '#a8d5da',
-          'teal-lighter': '#d4ebee',
-          'teal-dark': '#5a9da5',
-          'teal-darker': '#3d7d84',
+          naranja: aruNaranja,
+          gris: aruGris,
         },
       },
     },
@@ -27,33 +52,15 @@ module.exports = {
         light: {
           colors: {
             background: "#FFFFFF",
-            foreground: "#11181C",
+            foreground: aruGris[700],
             primary: {
-              50: '#f0f9fa',
-              100: '#d4ebee',
-              200: '#a8d5da',
-              300: '#7EBEC5',
-              400: '#6aafb7',
-              500: '#5a9da5',
-              600: '#4a8d94',
-              700: '#3d7d84',
-              800: '#326b71',
-              900: '#285860',
-              DEFAULT: '#5a9da5',
+              ...aruNaranja,
+              DEFAULT: aruNaranja[500],
               foreground: '#ffffff',
             },
             secondary: {
-              50: '#fef6ee',
-              100: '#fdebd7',
-              200: '#fbd4ad',
-              300: '#f8b779',
-              400: '#f59043',
-              500: '#d4a373',
-              600: '#c18f5f',
-              700: '#9d7249',
-              800: '#7f5d3e',
-              900: '#684e35',
-              DEFAULT: '#d4a373',
+              ...aruGris,
+              DEFAULT: aruGris[700],
               foreground: '#ffffff',
             },
             success: {
@@ -67,7 +74,7 @@ module.exports = {
               700: '#047857',
               800: '#065f46',
               900: '#064e3b',
-              DEFAULT: '#10b981',
+              DEFAULT: '#059669',
               foreground: '#ffffff',
             },
             warning: {
@@ -81,7 +88,7 @@ module.exports = {
               700: '#b45309',
               800: '#92400e',
               900: '#78350f',
-              DEFAULT: '#f59e0b',
+              DEFAULT: '#d97706',
               foreground: '#ffffff',
             },
             danger: {
@@ -95,10 +102,10 @@ module.exports = {
               700: '#b91c1c',
               800: '#991b1b',
               900: '#7f1d1d',
-              DEFAULT: '#ef4444',
+              DEFAULT: '#dc2626',
               foreground: '#ffffff',
             },
-            focus: '#5a9da5',
+            focus: aruNaranja[500],
           },
           layout: {
             disabledOpacity: "0.5",
@@ -111,39 +118,6 @@ module.exports = {
               small: "1px",
               medium: "2px",
               large: "3px",
-            },
-          },
-        },
-        "aru-light": {
-          extend: "light",
-          colors: {
-            background: "#FAFAFA",
-            foreground: "#11181C",
-            primary: {
-              50: '#f0f9fa',
-              100: '#d4ebee',
-              200: '#a8d5da',
-              300: '#7EBEC5',
-              400: '#6aafb7',
-              500: '#5a9da5',
-              600: '#4a8d94',
-              700: '#3d7d84',
-              800: '#326b71',
-              900: '#285860',
-              DEFAULT: '#7EBEC5',
-              foreground: '#ffffff',
-            },
-            secondary: {
-              DEFAULT: '#d4a373',
-              foreground: '#ffffff',
-            },
-            focus: '#7EBEC5',
-          },
-          layout: {
-            radius: {
-              small: "8px",
-              medium: "12px",
-              large: "16px",
             },
           },
         },

@@ -12,4 +12,13 @@ export default defineConfig({
     }),
     tailwindcss(),
   ],
+  server: {
+    proxy: {
+      // En desarrollo la API NestJS corre en :3200 con prefijo global /api.
+      '/api': {
+        target: 'http://localhost:3200',
+        changeOrigin: true,
+      },
+    },
+  },
 })

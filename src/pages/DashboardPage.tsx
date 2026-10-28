@@ -1,130 +1,142 @@
-import { Card, CardBody, Button, Chip, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react'
+import { useEffect, useState } from 'react'
+import { Button, Card, CardBody } from '@heroui/react'
 import { useNavigate } from 'react-router-dom'
-import DashboardLayout from '../layouts/DashboardLayout'
+import ConsultasTable from '../components/ConsultasTable'
+import Loading from '../components/Loading'
+import ErrorAlert from '../components/ErrorAlert'
+import EmptyState from '../components/EmptyState'
+import { useAuth } from '../hooks/useAuth'
+import { getResumenConsultas, listTodas } from '../services/consultas'
+import type { ConsultaConTipo, ConteoEstados, ResumenConsultas } from '../types/api'
+import { ESTADOS, TIPOS } from '../lib/consultas'
+import { apiError } from '../api/client'
+
+function totales(resumen: ResumenConsultas | null): ConteoEstados {
+  const base: ConteoEstados = { pendiente: 0, en_proceso: 0, respondida: 0, cancelada: 0 }
+  if (!resumen) return base
+  for (const t of TIPOS) for (const e of ESTADOS) base[e] += resumen[t]?.[e] ?? 0
+  return base
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const [resumen, setResumen] = useState<ResumenConsultas | null>(null)
+  const [recientes, setRecientes] = useState<ConsultaConTipo[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
 
-  const recentConsultations = [
-    { id: '001', type: 'Rápida', title: 'Indicadores de empleo 2024', status: 'Completada', date: '2025-01-20' },
-    { id: '002', type: 'Filtrada', title: 'Educación por región', status: 'En Progreso', date: '2025-01-18' },
-    { id: '003', type: 'Compleja', title: 'Análisis socioeconómico', status: 'Pendiente', date: '2025-01-15' },
+  useEffect(() => {
+    let activo = true
+    setLoading(true)
+    setError(null)
+    Promise.all([getResumenConsultas(), listTodas()])
+      .then(([r, lista]) => {
+        if (!activo) return
+        setResumen(r)
+        setRecientes(lista.slice(0, 5))
+      })
+      .catch((e) => activo && setError(apiError(e)))
+      .finally(() => activo && setLoading(false))
+    return () => {
+      activo = false
+    }
+  }, [reload])
+
+  const esInvestigador = user?.rol === 'investigador'
+  const esAdmin = user?.rol === 'admin'
+  const t = totales(resumen)
+  const total = ESTADOS.reduce((n, e) => n + t[e], 0)
+
+  const stats = [
+    { label: esInvestigador ? 'Consultas asignadas' : esAdmin ? 'Consultas totales' : 'Total consultas', value: total, color: 'text-primary' },
+    { label: 'Pendientes', value: t.pendiente, color: 'text-warning' },
+    { label: 'En proceso', value: t.en_proceso, color: 'text-secondary' },
+    { label: 'Respondidas', value: t.respondida, color: 'text-success' },
   ]
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Completada': return 'success'
-      case 'En Progreso': return 'warning'
-      default: return 'default'
-    }
-  }
-
   return (
-    <DashboardLayout>
-      <div className="space-y-6 sm:space-y-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido, Juan Pérez</h1>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <Card>
-            <CardBody className="text-center py-4">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-1 sm:mb-2">24</div>
-              <div className="text-xs sm:text-sm text-gray-600">Total Consultas</div>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody className="text-center py-4">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-warning mb-1 sm:mb-2">8</div>
-              <div className="text-xs sm:text-sm text-gray-600">Pendientes</div>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody className="text-center py-4">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary mb-1 sm:mb-2">12</div>
-              <div className="text-xs sm:text-sm text-gray-600">En Progreso</div>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody className="text-center py-4">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-success mb-1 sm:mb-2">4</div>
-              <div className="text-xs sm:text-sm text-gray-600">Completadas</div>
-            </CardBody>
-          </Card>
-        </div>
-
-        {/* Recent Consultations */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold mb-4">Consultas Recientes</h3>
-          <Card>
-            <CardBody className="overflow-x-auto">
-              <Table aria-label="Consultas recientes" className="min-w-full">
-                <TableHeader>
-                  <TableColumn className="hidden sm:table-cell">ID</TableColumn>
-                  <TableColumn className="hidden md:table-cell">TIPO</TableColumn>
-                  <TableColumn>TÍTULO</TableColumn>
-                  <TableColumn>ESTADO</TableColumn>
-                  <TableColumn className="hidden sm:table-cell">FECHA</TableColumn>
-                  <TableColumn>ACCIONES</TableColumn>
-                </TableHeader>
-                <TableBody>
-                  {recentConsultations.map((consultation) => (
-                    <TableRow key={consultation.id}>
-                      <TableCell className="hidden sm:table-cell">#{consultation.id}</TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        <Chip size="sm" color="primary" variant="flat">{consultation.type}</Chip>
-                      </TableCell>
-                      <TableCell className="text-xs sm:text-sm">{consultation.title}</TableCell>
-                      <TableCell>
-                        <Chip size="sm" color={getStatusColor(consultation.status)} variant="flat" className="text-xs">
-                          {consultation.status}
-                        </Chip>
-                      </TableCell>
-                      <TableCell className="hidden sm:table-cell text-xs sm:text-sm">{consultation.date}</TableCell>
-                      <TableCell>
-                        <Button
-                          size="sm"
-                          variant="light"
-                          isIconOnly
-                          onPress={() => navigate(`/consultations/${consultation.id}`)}
-                        >
-                          👁️
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardBody>
-          </Card>
-        </div>
-
-        {/* Quick Actions */}
-        <div>
-          <h3 className="text-xl sm:text-2xl font-bold mb-4">Acciones Rápidas</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <Card isPressable onPress={() => navigate('/consultations/new')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-6 sm:py-8">
-                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">⚡</div>
-                <h4 className="text-lg sm:text-xl font-semibold">Nueva Consulta Rápida</h4>
-              </CardBody>
-            </Card>
-            <Card isPressable onPress={() => navigate('/consultations/new')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-6 sm:py-8">
-                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">🔍</div>
-                <h4 className="text-lg sm:text-xl font-semibold">Nueva Consulta Filtrada</h4>
-              </CardBody>
-            </Card>
-            <Card isPressable onPress={() => navigate('/catalog')} className="hover:scale-105 transition-transform">
-              <CardBody className="text-center py-6 sm:py-8">
-                <div className="text-4xl sm:text-5xl mb-3 sm:mb-4">📖</div>
-                <h4 className="text-lg sm:text-xl font-semibold">Explorar Catálogo</h4>
-              </CardBody>
-            </Card>
-          </div>
-        </div>
+    <div className="space-y-6 sm:space-y-8">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido/a, {user?.nombres}</h1>
+        <p className="text-gray-600">
+          {esInvestigador
+            ? 'Consultas asignadas a ti: revisa las pendientes y registra tus respuestas.'
+            : esAdmin
+              ? 'Resumen de todas las consultas de la plataforma.'
+              : 'Este es el resumen de tus consultas.'}
+        </p>
       </div>
-    </DashboardLayout>
+
+      <ErrorAlert message={error} onRetry={() => setReload((n) => n + 1)} />
+
+      {loading ? (
+        <Loading />
+      ) : (
+        <>
+          <section aria-label="Resumen" className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {stats.map((s) => (
+              <Card key={s.label}>
+                <CardBody className="text-center py-4">
+                  <div className={`text-2xl sm:text-3xl md:text-4xl font-bold mb-1 sm:mb-2 ${s.color}`}>{s.value}</div>
+                  <div className="text-xs sm:text-sm text-gray-600">{s.label}</div>
+                </CardBody>
+              </Card>
+            ))}
+          </section>
+
+          <section>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="text-xl sm:text-2xl font-bold">
+                {esInvestigador ? 'Consultas asignadas recientes' : 'Consultas recientes'}
+              </h2>
+              <Button size="sm" variant="light" color="primary" onPress={() => navigate('/consultations')}>
+                Ver todas →
+              </Button>
+            </div>
+            <Card>
+              <CardBody className="overflow-x-auto">
+                <ConsultasTable
+                  ariaLabel="Consultas recientes"
+                  items={recientes}
+                  showSolicitante={esInvestigador || esAdmin}
+                  emptyContent={
+                    <EmptyState
+                      title={esInvestigador ? 'No tienes consultas asignadas' : 'Aún no tienes consultas'}
+                      description={esInvestigador ? undefined : 'Crea tu primera consulta para obtener datos del catálogo.'}
+                    />
+                  }
+                />
+              </CardBody>
+            </Card>
+          </section>
+        </>
+      )}
+
+      <section>
+        <h2 className="text-xl sm:text-2xl font-bold mb-4">Acciones Rápidas</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <Card isPressable onPress={() => navigate('/consultations/new?tipo=rapidas')} className="hover:scale-105 transition-transform">
+            <CardBody className="text-center py-6 sm:py-8">
+              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">⚡</div>
+              <h3 className="text-lg sm:text-xl font-semibold">Nueva Consulta Rápida</h3>
+            </CardBody>
+          </Card>
+          <Card isPressable onPress={() => navigate('/consultations/new?tipo=filtros')} className="hover:scale-105 transition-transform">
+            <CardBody className="text-center py-6 sm:py-8">
+              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">🔍</div>
+              <h3 className="text-lg sm:text-xl font-semibold">Nueva Consulta con Filtro</h3>
+            </CardBody>
+          </Card>
+          <Card isPressable onPress={() => navigate('/estadisticas')} className="hover:scale-105 transition-transform">
+            <CardBody className="text-center py-6 sm:py-8">
+              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">📈</div>
+              <h3 className="text-lg sm:text-xl font-semibold">Explorar Estadísticas</h3>
+            </CardBody>
+          </Card>
+        </div>
+      </section>
+    </div>
   )
 }
