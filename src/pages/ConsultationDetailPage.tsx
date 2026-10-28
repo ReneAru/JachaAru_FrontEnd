@@ -25,12 +25,36 @@ import Loading from '../components/Loading'
 import EmptyState from '../components/EmptyState'
 import ErrorAlert from '../components/ErrorAlert'
 import { useAuth } from '../hooks/useAuth'
-import { addRespuesta, cancelarConsulta, deleteConsulta, getConsulta, updateConsulta } from '../services/consultas'
+import {
+  addColaborador,
+  addRespuesta,
+  cancelarConsulta,
+  deleteConsulta,
+  getColaboradores,
+  getConsulta,
+  removeColaborador,
+  updateConsulta,
+} from '../services/consultas'
 import { getCategorias } from '../services/catalogo'
 import { getInvestigadores } from '../services/investigadores'
-import type { Categoria, Consulta, ConsultaCompleja, EstadoConsulta, InvestigadorPublico } from '../types/api'
+import type {
+  Categoria,
+  Colaborador,
+  Consulta,
+  ConsultaCompleja,
+  EstadoConsulta,
+  InvestigadorPublico,
+  Prioridad,
+  UpdateConsultaPayload,
+} from '../types/api'
+import PrioridadChip from '../components/PrioridadChip'
+import VencidaChip from '../components/VencidaChip'
+import EquipoCard from '../components/EquipoCard'
+import MensajesCard from '../components/MensajesCard'
+import HistorialCard from '../components/HistorialCard'
 import {
   ABIERTAS,
+  codigoDe,
   ESTADO_INFO,
   ESTADOS,
   filtroDe,
@@ -39,8 +63,12 @@ import {
   formatNumero,
   investigadorDe,
   investigadorIdDe,
+  isTicket,
   isTipoConsulta,
   nombreInvestigador,
+  PRIORIDAD_INFO,
+  PRIORIDADES,
+  ticketDe,
   TIPO_INFO,
   tituloConsulta,
 } from '../lib/consultas'
@@ -70,11 +98,14 @@ export default function ConsultationDetailPage() {
   const [reload, setReload] = useState(0)
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [investigadores, setInvestigadores] = useState<InvestigadorPublico[]>([])
+  const [colaboradores, setColaboradores] = useState<Colaborador[]>([])
 
   // Formulario de gestión
   const [nuevoEstado, setNuevoEstado] = useState<EstadoConsulta | ''>('')
   const [nuevaFecha, setNuevaFecha] = useState('')
   const [nuevoInvestigador, setNuevoInvestigador] = useState('')
+  const [nuevaPrioridad, setNuevaPrioridad] = useState<Prioridad | ''>('')
+  const [nuevoCompromiso, setNuevoCompromiso] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [gestionError, setGestionError] = useState<string | null>(null)
 
@@ -104,6 +135,9 @@ export default function ConsultationDetailPage() {
         setNuevoEstado(c.estado)
         setNuevaFecha(c.endDate ?? '')
         setNuevoInvestigador(String(investigadorIdDe(tipo, c) ?? ''))
+        const t = ticketDe(tipo, c)
+        setNuevaPrioridad(t?.prioridad ?? '')
+        setNuevoCompromiso(t?.fechaCompromiso ?? '')
       })
       .catch((e) => activo && setError(apiError(e)))
       .finally(() => activo && setLoading(false))
@@ -123,9 +157,22 @@ export default function ConsultationDetailPage() {
     }
   }, [tipo])
 
-  const esAdmin = user?.rol === 'admin'
+  // Equipo (responsable + colaboradores): solo en consultas con filtro y complejas.
   useEffect(() => {
-    if (!esAdmin || tipo === 'rapidas') return
+    if (!tipo || !isTicket(tipo) || !Number.isInteger(id) || id <= 0) return
+    let activo = true
+    getColaboradores(tipo, id)
+      .then((c) => activo && setColaboradores(c))
+      .catch(() => activo && setColaboradores([]))
+    return () => {
+      activo = false
+    }
+  }, [tipo, id, reload])
+
+  const esAdmin = user?.rol === 'admin'
+  const esInvestigador = user?.rol === 'investigador'
+  useEffect(() => {
+    if ((!esAdmin && !esInvestigador) || tipo === 'rapidas') return
     let activo = true
     getInvestigadores()
       .then((d) => activo && setInvestigadores(d))
@@ -133,7 +180,7 @@ export default function ConsultationDetailPage() {
     return () => {
       activo = false
     }
-  }, [esAdmin, tipo])
+  }, [esAdmin, esInvestigador, tipo])
 
   if (!tipo || !Number.isInteger(id) || id <= 0) {
     return (
@@ -165,8 +212,14 @@ export default function ConsultationDetailPage() {
   const investigador = investigadorDe(tipo, consulta)
   const investigadorId = investigadorIdDe(tipo, consulta)
   const esDueno = user?.id === consulta.usuarioId
-  const puedeGestionar =
-    esAdmin || (tipo !== 'rapidas' && user?.rol === 'investigador' && user.investigadorId != null && user.investigadorId === investigadorId)
+  const miInvestigadorId = user?.investigadorId ?? null
+  const esResponsable = isTicket(tipo) && miInvestigadorId != null && miInvestigadorId === investigadorId
+  const esColaborador = isTicket(tipo) && miInvestigadorId != null && colaboradores.some((c) => c.id === miInvestigadorId)
+  // Gestiona el equipo de la consulta (responsable o colaboradores) o un administrador.
+  const puedeGestionar = esAdmin || esResponsable || esColaborador
+  const puedeEditarEquipo = esAdmin || esResponsable
+  const ticket = ticketDe(tipo, consulta)
+  const codigo = codigoDe(consulta)
   const abierta = ABIERTAS.includes(consulta.estado)
   const respuestas = consulta.respuestas ?? []
   const compleja = tipo === 'complejas' ? (consulta as ConsultaCompleja) : null
@@ -183,6 +236,7 @@ export default function ConsultationDetailPage() {
       setConsulta({ ...consulta, ...c, respuestas: c.respuestas ?? consulta.respuestas })
       setAviso('La consulta fue cancelada.')
       cancelModal.onClose()
+      setReload((n) => n + 1)
     } catch (e) {
       setAviso(null)
       setError(apiError(e))
@@ -209,9 +263,11 @@ export default function ConsultationDetailPage() {
   const guardarGestion = async (e: FormEvent) => {
     e.preventDefault()
     setGestionError(null)
-    const payload: { estado?: EstadoConsulta; endDate?: string; investigadorId?: number } = {}
+    const payload: UpdateConsultaPayload = {}
     if (nuevoEstado && nuevoEstado !== consulta.estado) payload.estado = nuevoEstado
     if (nuevaFecha && nuevaFecha !== consulta.endDate) payload.endDate = nuevaFecha
+    if (ticket && nuevaPrioridad && nuevaPrioridad !== ticket.prioridad) payload.prioridad = nuevaPrioridad
+    if (ticket && nuevoCompromiso && nuevoCompromiso !== (ticket.fechaCompromiso ?? '')) payload.fechaCompromiso = nuevoCompromiso
     if (esAdmin && tipo !== 'rapidas' && nuevoInvestigador && Number(nuevoInvestigador) !== investigadorId) {
       payload.investigadorId = Number(nuevoInvestigador)
     }
@@ -228,6 +284,29 @@ export default function ConsultationDetailPage() {
       setGestionError(apiError(err))
     } finally {
       setGuardando(false)
+    }
+  }
+
+  const agregarColaborador = async (invId: number) => {
+    if (!isTicket(tipo)) return
+    try {
+      setColaboradores(await addColaborador(tipo, consulta.id, invId))
+      setAviso('Colaborador agregado al equipo.')
+      setReload((n) => n + 1)
+    } catch (e) {
+      throw new Error(apiError(e))
+    }
+  }
+
+  const quitarColaborador = async (invId: number) => {
+    if (!isTicket(tipo)) return
+    try {
+      await removeColaborador(tipo, consulta.id, invId)
+      setColaboradores((prev) => prev.filter((c) => c.id !== invId))
+      setAviso('Colaborador quitado del equipo.')
+      setReload((n) => n + 1)
+    } catch (e) {
+      throw new Error(apiError(e))
     }
   }
 
@@ -269,10 +348,17 @@ export default function ConsultationDetailPage() {
             <CardBody className="gap-3 sm:gap-4 p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold mb-2">Consulta #{consulta.id}</h1>
-                  <TipoConsultaChip tipo={tipo} long />
+                  <p className="text-xs text-gray-500 mb-1">Consulta #{consulta.id}</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold mb-2 font-mono tracking-tight">{codigo}</h1>
+                  <div className="flex flex-wrap gap-2">
+                    <TipoConsultaChip tipo={tipo} long />
+                    {ticket?.prioridad && <PrioridadChip prioridad={ticket.prioridad} long />}
+                  </div>
                 </div>
-                <EstadoChip estado={consulta.estado} size="md" />
+                <div className="flex flex-wrap gap-2">
+                  <EstadoChip estado={consulta.estado} size="md" />
+                  {ticket?.vencida && <VencidaChip size="md" />}
+                </div>
               </div>
               {compleja ? (
                 <p className="text-gray-700 whitespace-pre-line">{compleja.consulta}</p>
@@ -374,6 +460,10 @@ export default function ConsultationDetailPage() {
             </CardBody>
           </Card>
 
+          {isTicket(tipo) && user && (
+            <MensajesCard key={`${tipo}-${consulta.id}`} tipo={tipo} consultaId={consulta.id} user={user} soloLectura={consulta.estado === 'cancelada'} />
+          )}
+
           {puedeGestionar && consulta.estado !== 'cancelada' && (
             <Card>
               <CardBody className="p-4 sm:p-6">
@@ -428,6 +518,9 @@ export default function ConsultationDetailPage() {
             <CardBody className="p-4 sm:p-6">
               <h3 className="text-lg font-bold mb-4">Información</h3>
               <dl className="space-y-3">
+                <Dato label="Código">
+                  <span className="font-mono">{codigo}</span>
+                </Dato>
                 <Dato label="Tipo">{TIPO_INFO[tipo].label}</Dato>
                 <Dato label="Estado">{ESTADO_INFO[consulta.estado]?.label ?? consulta.estado}</Dato>
                 <Dato label="Creada">{formatFecha(consulta.createdAt)}</Dato>
@@ -443,10 +536,35 @@ export default function ConsultationDetailPage() {
                   !esDueno && <Dato label="Solicitante">{`Usuario #${consulta.usuarioId}`}</Dato>
                 )}
                 {tipo !== 'rapidas' && <Dato label="Investigador">{nombreInvestigador(investigador)}</Dato>}
+                {ticket && <Dato label="Prioridad">{ticket.prioridad ? PRIORIDAD_INFO[ticket.prioridad].label : 'Media'}</Dato>}
+                {ticket && (
+                  <Dato label="Fecha comprometida">
+                    {ticket.fechaCompromiso ? (
+                      <span className={ticket.vencida ? 'text-danger font-semibold' : undefined}>
+                        {formatFecha(ticket.fechaCompromiso)}
+                        {ticket.vencida ? ' (vencida)' : ''}
+                      </span>
+                    ) : (
+                      'Sin definir'
+                    )}
+                  </Dato>
+                )}
                 {compleja && <Dato label="Área temática">{categoriaCompleja ?? 'Sin especificar'}</Dato>}
               </dl>
             </CardBody>
           </Card>
+
+          {isTicket(tipo) && (
+            <EquipoCard
+              responsable={investigador}
+              responsableId={investigadorId}
+              colaboradores={colaboradores}
+              puedeEditar={puedeEditarEquipo}
+              investigadores={investigadores}
+              onAgregar={agregarColaborador}
+              onQuitar={quitarColaborador}
+            />
+          )}
 
           {puedeGestionar && (
             <Card>
@@ -465,6 +583,30 @@ export default function ConsultationDetailPage() {
                       <SelectItem key={e}>{ESTADO_INFO[e].label}</SelectItem>
                     ))}
                   </Select>
+                  {ticket && (
+                    <Select
+                      label="Prioridad"
+                      variant="bordered"
+                      selectedKeys={nuevaPrioridad ? [nuevaPrioridad] : []}
+                      disallowEmptySelection
+                      onSelectionChange={(keys) => setNuevaPrioridad((Array.from(keys)[0] as Prioridad | undefined) ?? '')}
+                    >
+                      {PRIORIDADES.map((p) => (
+                        <SelectItem key={p}>{PRIORIDAD_INFO[p].label}</SelectItem>
+                      ))}
+                    </Select>
+                  )}
+                  {ticket && (
+                    <Input
+                      type="date"
+                      label="Fecha comprometida"
+                      placeholder=" "
+                      variant="bordered"
+                      description="Plazo interno del equipo; al pasar sin respuesta la consulta queda vencida."
+                      value={nuevoCompromiso}
+                      onValueChange={setNuevoCompromiso}
+                    />
+                  )}
                   <Input
                     type="date"
                     label="Fecha límite"
@@ -504,6 +646,8 @@ export default function ConsultationDetailPage() {
               </CardBody>
             </Card>
           )}
+
+          <HistorialCard tipo={tipo} consultaId={consulta.id} refreshKey={reload} />
         </div>
       </div>
 
@@ -511,7 +655,7 @@ export default function ConsultationDetailPage() {
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader>¿Cancelar la consulta #{consulta.id}?</ModalHeader>
+              <ModalHeader>¿Cancelar la consulta {codigo}?</ModalHeader>
               <ModalBody>
                 <p>La consulta dejará de atenderse. Esta acción no se puede deshacer.</p>
               </ModalBody>
@@ -532,7 +676,7 @@ export default function ConsultationDetailPage() {
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader>¿Eliminar la consulta #{consulta.id}?</ModalHeader>
+              <ModalHeader>¿Eliminar la consulta {codigo}?</ModalHeader>
               <ModalBody>
                 <p>La consulta se eliminará de la plataforma.</p>
               </ModalBody>

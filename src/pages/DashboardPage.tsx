@@ -10,12 +10,15 @@ import { getResumenConsultas, listTodas } from '../services/consultas'
 import type { ConsultaConTipo, ConteoEstados, ResumenConsultas } from '../types/api'
 import { ESTADOS, TIPOS } from '../lib/consultas'
 import { apiError } from '../api/client'
-import { ArrowRight, ChartLine, SlidersHorizontal, Zap } from 'lucide-react'
+import { AlarmClock, ArrowRight, ChartLine, SlidersHorizontal, Zap } from 'lucide-react'
 
-function totales(resumen: ResumenConsultas | null): ConteoEstados {
-  const base: ConteoEstados = { pendiente: 0, en_proceso: 0, respondida: 0, cancelada: 0 }
+function totales(resumen: ResumenConsultas | null): ConteoEstados & { vencidas: number } {
+  const base = { pendiente: 0, en_proceso: 0, respondida: 0, cancelada: 0, vencidas: 0 }
   if (!resumen) return base
-  for (const t of TIPOS) for (const e of ESTADOS) base[e] += resumen[t]?.[e] ?? 0
+  for (const t of TIPOS) {
+    for (const e of ESTADOS) base[e] += resumen[t]?.[e] ?? 0
+    base.vencidas += resumen[t]?.vencidas ?? 0
+  }
   return base
 }
 
@@ -50,11 +53,15 @@ export default function DashboardPage() {
   const t = totales(resumen)
   const total = ESTADOS.reduce((n, e) => n + t[e], 0)
 
+  const conVencidas = esInvestigador || esAdmin
   const stats = [
-    { label: esInvestigador ? 'Consultas asignadas' : esAdmin ? 'Consultas totales' : 'Total consultas', value: total, color: 'text-primary' },
-    { label: 'Pendientes', value: t.pendiente, color: 'text-warning' },
-    { label: 'En proceso', value: t.en_proceso, color: 'text-secondary' },
-    { label: 'Respondidas', value: t.respondida, color: 'text-success' },
+    { label: esAdmin ? 'Consultas totales' : 'Total consultas', value: total, color: 'text-primary', alerta: false },
+    { label: 'Pendientes', value: t.pendiente, color: 'text-warning', alerta: false },
+    { label: 'En proceso', value: t.en_proceso, color: 'text-secondary', alerta: false },
+    { label: 'Respondidas', value: t.respondida, color: 'text-success', alerta: false },
+    ...(conVencidas
+      ? [{ label: 'Vencidas', value: t.vencidas, color: t.vencidas > 0 ? 'text-danger' : 'text-gray-400', alerta: t.vencidas > 0 }]
+      : []),
   ]
 
   return (
@@ -63,7 +70,7 @@ export default function DashboardPage() {
         <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bienvenido/a, {user?.nombres}</h1>
         <p className="text-gray-600">
           {esInvestigador
-            ? 'Consultas asignadas a ti: revisa las pendientes y registra tus respuestas.'
+            ? 'Tus consultas, las asignadas a ti y aquellas en las que colaboras.'
             : esAdmin
               ? 'Resumen de todas las consultas de la plataforma.'
               : 'Este es el resumen de tus consultas.'}
@@ -76,12 +83,21 @@ export default function DashboardPage() {
         <Loading />
       ) : (
         <>
-          <section aria-label="Resumen" className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <section
+            aria-label="Resumen"
+            className={`grid grid-cols-2 gap-3 sm:gap-4 ${conVencidas ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}
+          >
             {stats.map((s) => (
-              <Card key={s.label}>
-                <CardBody className="text-center py-4">
+              <Card
+                key={s.label}
+                className={`${s.alerta ? 'border-2 border-danger bg-danger-50' : ''} ${conVencidas && s.label === 'Vencidas' ? 'col-span-2 md:col-span-1' : ''}`}
+              >
+                <CardBody className="text-center py-4" data-stat={s.label}>
                   <div className={`text-2xl sm:text-3xl md:text-4xl font-bold mb-1 sm:mb-2 ${s.color}`}>{s.value}</div>
-                  <div className="text-xs sm:text-sm text-gray-600">{s.label}</div>
+                  <div className={`text-xs sm:text-sm flex items-center justify-center gap-1 ${s.alerta ? 'text-danger font-semibold' : 'text-gray-600'}`}>
+                    {s.label === 'Vencidas' && <AlarmClock className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {s.label}
+                  </div>
                 </CardBody>
               </Card>
             ))}
@@ -90,7 +106,7 @@ export default function DashboardPage() {
           <section>
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-xl sm:text-2xl font-bold">
-                {esInvestigador ? 'Consultas asignadas recientes' : 'Consultas recientes'}
+                Consultas recientes
               </h2>
               <Button size="sm" variant="light" color="primary" onPress={() => navigate('/consultations')}>
                 Ver todas <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -104,7 +120,7 @@ export default function DashboardPage() {
                   showSolicitante={esInvestigador || esAdmin}
                   emptyContent={
                     <EmptyState
-                      title={esInvestigador ? 'No tienes consultas asignadas' : 'Aún no tienes consultas'}
+                      title={esInvestigador ? 'No tienes consultas propias ni asignadas' : 'Aún no tienes consultas'}
                       description={esInvestigador ? undefined : 'Crea tu primera consulta para obtener datos del catálogo.'}
                     />
                   }

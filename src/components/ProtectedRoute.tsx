@@ -11,11 +11,12 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ roles, children }: ProtectedRouteProps) {
-  const { user, initializing } = useAuth()
+  const { user, initializing, loggedOutManually } = useAuth()
   const location = useLocation()
 
   if (initializing) return <Loading fullScreen label="Verificando sesión…" />
-  if (!user) return <Navigate to="/login" replace state={{ from: location }} />
+  // Tras cerrar sesión no se guarda la página actual: el siguiente usuario empieza en su panel.
+  if (!user) return <Navigate to="/login" replace state={loggedOutManually ? null : { from: location }} />
   if (roles && !roles.includes(user.rol)) return <ForbiddenPage />
   return <>{children ?? <Outlet />}</>
 }

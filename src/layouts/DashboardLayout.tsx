@@ -19,7 +19,7 @@ import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import type { Rol } from '../types/api'
 import { iniciales, ROL_LABEL } from '../lib/consultas'
-import { ChartLine, CirclePlus, ClipboardList, House, Inbox, LogOut, Settings, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { ChartLine, CirclePlus, ClipboardList, House, LogOut, Settings, UserRound, Users, type LucideIcon } from 'lucide-react'
 
 interface NavItem {
   name: string
@@ -35,8 +35,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { name: 'Inicio', icon: House, path: '/dashboard', top: true },
   { name: 'Mis Consultas', icon: ClipboardList, path: '/consultations', roles: ['usuario'], top: true },
-  { name: 'Consultas', icon: ClipboardList, path: '/consultations', roles: ['admin'], top: true },
-  { name: 'Consultas Asignadas', icon: Inbox, path: '/consultations', roles: ['investigador'], top: true },
+  { name: 'Consultas', icon: ClipboardList, path: '/consultations', roles: ['admin', 'investigador'], top: true },
   { name: 'Nueva Consulta', icon: CirclePlus, path: '/consultations/new' },
   { name: 'Estadísticas', icon: ChartLine, path: '/estadisticas', top: true },
   { name: 'Investigadores', icon: Users, path: '/investigadores' },
@@ -121,7 +120,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   Mi Perfil
                 </DropdownItem>
                 <DropdownItem key="consultations" onPress={() => navigate('/consultations')}>
-                  {user?.rol === 'investigador' ? 'Consultas Asignadas' : user?.rol === 'admin' ? 'Consultas' : 'Mis Consultas'}
+                  {user?.rol === 'usuario' ? 'Mis Consultas' : 'Consultas'}
                 </DropdownItem>
                 <DropdownItem key="logout" color="danger" className="text-danger" onPress={handleLogout}>
                   Cerrar Sesión

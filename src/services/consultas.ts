@@ -1,6 +1,10 @@
 import { api } from '../api/client'
 import type {
+  Colaborador,
   Consulta,
+  HistorialEntrada,
+  Mensaje,
+  TipoTicket,
   ConsultaCompleja,
   ConsultaConTipo,
   ConsultaFiltro,
@@ -81,4 +85,34 @@ export async function deleteConsulta(tipo: TipoConsulta, id: number): Promise<vo
 export async function getResumenConsultas(): Promise<ResumenConsultas> {
   const { data } = await api.get<ResumenConsultas>('/consultations/resumen')
   return data
+}
+
+// ---------- Tickets ----------
+export async function getHistorial(tipo: TipoConsulta, id: number): Promise<HistorialEntrada[]> {
+  const { data } = await api.get<HistorialEntrada[]>(`${base(tipo)}/${id}/historial`)
+  return data
+}
+
+export async function getMensajes(tipo: TipoTicket, id: number): Promise<Mensaje[]> {
+  const { data } = await api.get<Mensaje[]>(`${base(tipo)}/${id}/mensajes`)
+  return data
+}
+
+export async function enviarMensaje(tipo: TipoTicket, id: number, texto: string): Promise<Mensaje> {
+  const { data } = await api.post<Mensaje>(`${base(tipo)}/${id}/mensajes`, { texto })
+  return data
+}
+
+export async function getColaboradores(tipo: TipoTicket, id: number): Promise<Colaborador[]> {
+  const { data } = await api.get<Colaborador[]>(`${base(tipo)}/${id}/colaboradores`)
+  return data
+}
+
+export async function addColaborador(tipo: TipoTicket, id: number, investigadorId: number): Promise<Colaborador[]> {
+  const { data } = await api.post<Colaborador[]>(`${base(tipo)}/${id}/colaboradores/${investigadorId}`)
+  return data
+}
+
+export async function removeColaborador(tipo: TipoTicket, id: number, investigadorId: number): Promise<void> {
+  await api.delete(`${base(tipo)}/${id}/colaboradores/${investigadorId}`)
 }

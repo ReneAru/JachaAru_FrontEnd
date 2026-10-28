@@ -38,7 +38,7 @@ import { listTodas } from '../services/consultas'
 import type { Categoria, ConsultaConTipo, EstadoConsulta, InvestigadorPayload, InvestigadorPublico, Rol, TipoConsulta, Usuario } from '../types/api'
 import { apiError } from '../api/client'
 import { ESTADO_INFO, ESTADOS, formatFecha, ROL_LABEL, TIPO_INFO, TIPOS } from '../lib/consultas'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 
 const ROLES: Rol[] = ['usuario', 'investigador', 'admin']
 const PAGE_SIZE = 10
@@ -332,8 +332,8 @@ function InvestigadoresTab() {
       <ErrorAlert message={error} onRetry={() => setReload((n) => n + 1)} />
       {aviso && <Alert color="success" variant="flat" title={aviso} onClose={() => setAviso(null)} />}
       <div className="flex justify-end">
-        <Button color="primary" onPress={abrirNuevo}>
-          + Nuevo investigador
+        <Button color="primary" startContent={<Plus className="h-4 w-4" aria-hidden="true" />} onPress={abrirNuevo}>
+          Nuevo investigador
         </Button>
       </div>
       <Card>
@@ -461,6 +461,8 @@ function InvestigadoresTab() {
                     label="Áreas (categorías)"
                     variant="bordered"
                     selectionMode="multiple"
+                    // Escape solo cierra la lista; por defecto también borraba las áreas elegidas.
+                    listboxProps={{ escapeKeyBehavior: 'none' }}
                     placeholder="Seleccionar áreas…"
                     selectedKeys={form.categoriaIds}
                     onSelectionChange={(keys) => set('categoriaIds', keys === 'all' ? categorias.map((c) => String(c.id)) : Array.from(keys).map(String))}

@@ -4,10 +4,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getOpciones } from '../services/catalogo'
 import { createCompleja, createFiltro, createRapida } from '../services/consultas'
 import { getInvestigadores } from '../services/investigadores'
-import type { ConsultaRapida, FiltroResuelto, InvestigadorPublico, Opcion, OpcionesQuery, TipoConsulta } from '../types/api'
+import type { ConsultaRapida, FiltroResuelto, InvestigadorPublico, Opcion, OpcionesQuery, Prioridad, TipoConsulta } from '../types/api'
 import { apiError } from '../api/client'
-import { formatNumero, hoyISO, isTipoConsulta, TIPO_INFO } from '../lib/consultas'
+import { codigoDe, formatNumero, hoyISO, isTipoConsulta, PRIORIDAD_INFO, PRIORIDADES, TIPO_INFO } from '../lib/consultas'
 import EstadoChip from '../components/EstadoChip'
+import PrioridadChip from '../components/PrioridadChip'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 type Nivel = 'categoriaId' | 'temaId' | 'indicadorId' | 'desegregacionId' | 'yearId'
@@ -75,6 +76,7 @@ export default function NewConsultationPage() {
   const [endDate, setEndDate] = useState('')
   const [texto, setTexto] = useState('')
   const [categoriaCompleja, setCategoriaCompleja] = useState<string>('')
+  const [prioridad, setPrioridad] = useState<Prioridad>('media')
 
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -184,7 +186,7 @@ export default function NewConsultationPage() {
         const c = await createRapida({ filtroId: filtro.id })
         setResultado(c)
       } else if (tipo === 'filtros' && filtro) {
-        const c = await createFiltro({ filtroId: filtro.id, investigadorId: inv, endDate: fecha })
+        const c = await createFiltro({ filtroId: filtro.id, investigadorId: inv, endDate: fecha, prioridad })
         navigate(`/consultations/filtros/${c.id}`)
       } else if (tipo === 'complejas') {
         const c = await createCompleja({
@@ -192,6 +194,7 @@ export default function NewConsultationPage() {
           categoriaId: categoriaCompleja ? Number(categoriaCompleja) : undefined,
           investigadorId: inv,
           endDate: fecha,
+          prioridad,
         })
         navigate(`/consultations/complejas/${c.id}`)
       }
@@ -210,6 +213,7 @@ export default function NewConsultationPage() {
     setInvestigadorId('')
     setEndDate('')
     setCategoriaCompleja('')
+    setPrioridad('media')
     void elegir('categoriaId', undefined)
   }
 
@@ -241,6 +245,21 @@ export default function NewConsultationPage() {
           {i.nombre} {i.apellido}
           {i.especialidad ? <span className="text-gray-500"> · {i.especialidad}</span> : null}
         </SelectItem>
+      ))}
+    </Select>
+  )
+
+  const prioridadSelect = (
+    <Select
+      label="Prioridad"
+      variant="bordered"
+      selectedKeys={[prioridad]}
+      disallowEmptySelection
+      onSelectionChange={(keys) => setPrioridad((Array.from(keys)[0] as Prioridad | undefined) ?? 'media')}
+      description="Ayuda al equipo a ordenar su trabajo."
+    >
+      {PRIORIDADES.map((p) => (
+        <SelectItem key={p}>{PRIORIDAD_INFO[p].label}</SelectItem>
       ))}
     </Select>
   )
@@ -356,7 +375,8 @@ export default function NewConsultationPage() {
                 {filtro && <FiltroPreview filtro={filtro} mostrarValor={tipo === 'rapidas'} />}
 
                 {tipo === 'filtros' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    {prioridadSelect}
                     {investigadorSelect}
                     {fechaInput}
                   </div>
@@ -375,7 +395,7 @@ export default function NewConsultationPage() {
                   isRequired
                   description={`${texto.length}/${MAX_TEXTO} caracteres`}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Select
                     label="Área temática (opcional)"
                     variant="bordered"
@@ -388,6 +408,9 @@ export default function NewConsultationPage() {
                       <SelectItem key={String(c.id)}>{c.nombre}</SelectItem>
                     ))}
                   </Select>
+                  {prioridadSelect}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {investigadorSelect}
                   {fechaInput}
                 </div>
@@ -432,6 +455,12 @@ export default function NewConsultationPage() {
                     <dt className="font-semibold text-gray-700">Fecha límite</dt>
                     <dd>{endDate || 'Sin fecha límite'}</dd>
                   </div>
+                  <div>
+                    <dt className="font-semibold text-gray-700">Prioridad</dt>
+                    <dd>
+                      <PrioridadChip prioridad={prioridad} />
+                    </dd>
+                  </div>
                 </>
               )}
               {tipo === 'complejas' && (
@@ -465,7 +494,9 @@ export default function NewConsultationPage() {
         <Card className="border-2 border-success">
           <CardBody className="p-4 sm:p-6 md:p-8 gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl sm:text-2xl font-bold">Consulta #{resultado.id} creada</h2>
+              <h2 className="text-xl sm:text-2xl font-bold">
+                Consulta <span className="font-mono">{codigoDe(resultado)}</span> creada
+              </h2>
               <EstadoChip estado={resultado.estado} />
             </div>
             {filtro && (

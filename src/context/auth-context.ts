@@ -6,6 +6,8 @@ export interface AuthContextValue {
   token: string | null
   /** true mientras se valida el token guardado al cargar la app. */
   initializing: boolean
+  /** true tras un cierre de sesión voluntario (no se recuerda la página de origen). */
+  loggedOutManually: boolean
   login: (payload: LoginPayload) => Promise<AuthUser>
   register: (payload: RegisterPayload) => Promise<AuthUser>
   logout: () => void

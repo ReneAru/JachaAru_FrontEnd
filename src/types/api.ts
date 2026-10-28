@@ -3,6 +3,9 @@
 export type Rol = 'usuario' | 'investigador' | 'admin'
 export type EstadoConsulta = 'pendiente' | 'en_proceso' | 'respondida' | 'cancelada'
 export type TipoConsulta = 'rapidas' | 'filtros' | 'complejas'
+/** Tipos de consulta que funcionan como ticket (prioridad, equipo y conversación). */
+export type TipoTicket = 'filtros' | 'complejas'
+export type Prioridad = 'baja' | 'media' | 'alta' | 'urgente'
 
 export interface ApiErrorBody {
   statusCode: number
@@ -45,6 +48,7 @@ export interface Usuario {
   mail: string
   rol: Rol
   telegramId: string | null
+  investigadorId?: number | null
   createdAt: string
   updatedAt: string
 }
@@ -234,6 +238,8 @@ export interface InvestigadorRef {
 
 export interface ConsultaBase {
   id: number
+  /** Código de ticket, p. ej. JA-2026-0042 (puede faltar en registros antiguos). */
+  codigo?: string | null
   usuarioId: number
   estado: EstadoConsulta
   startDate: string | null
@@ -248,14 +254,20 @@ export interface ConsultaRapida extends ConsultaBase {
   filtro: FiltroDetalle
 }
 
-export interface ConsultaFiltro extends ConsultaBase {
+export interface TicketCampos {
+  prioridad?: Prioridad
+  fechaCompromiso?: string | null
+  vencida?: boolean
+}
+
+export interface ConsultaFiltro extends ConsultaBase, TicketCampos {
   filtroId: number
   filtro: FiltroDetalle
   investigadorId: number | null
   investigador: InvestigadorRef | null
 }
 
-export interface ConsultaCompleja extends ConsultaBase {
+export interface ConsultaCompleja extends ConsultaBase, TicketCampos {
   consulta: string
   categoriaId: number | null
   categoria?: { id: number; categoria: string } | null
@@ -272,7 +284,8 @@ export interface ConsultaConTipo {
 }
 
 export type ConteoEstados = Record<EstadoConsulta, number>
-export type ResumenConsultas = Record<TipoConsulta, ConteoEstados>
+export type ConteoResumen = ConteoEstados & { vencidas?: number }
+export type ResumenConsultas = Record<TipoConsulta, ConteoResumen>
 
 export interface CreateRapidaPayload {
   filtroId: number
@@ -282,6 +295,7 @@ export interface CreateFiltroPayload {
   filtroId: number
   investigadorId?: number
   endDate?: string
+  prioridad?: Prioridad
 }
 
 export interface CreateComplejaPayload {
@@ -289,16 +303,55 @@ export interface CreateComplejaPayload {
   categoriaId?: number
   investigadorId?: number
   endDate?: string
+  prioridad?: Prioridad
 }
 
 export interface UpdateConsultaPayload {
   estado?: EstadoConsulta
   endDate?: string
   investigadorId?: number
+  prioridad?: Prioridad
+  fechaCompromiso?: string
 }
 
 export interface CreateRespuestaPayload {
   costo: number
   documento?: string
   detalle?: string
+}
+
+// ---------- Tickets ----------
+export interface Mensaje {
+  id: number
+  texto: string
+  createdAt: string
+  autorId: number
+  autor?: { id: number; nombres: string; apellidos: string; rol: Rol } | null
+}
+
+export interface Colaborador {
+  /** id del investigador */
+  id: number
+  nombre: string
+  apellido: string
+  especialidad: string | null
+}
+
+export type AccionHistorial =
+  | 'creada'
+  | 'asignada'
+  | 'estado'
+  | 'prioridad'
+  | 'plazo'
+  | 'colaborador'
+  | 'respuesta'
+  | 'cancelada'
+  | 'vencida'
+
+export interface HistorialEntrada {
+  id: number
+  fecha: string
+  accion: AccionHistorial | string
+  detalle: string | null
+  actor: string | null
 }

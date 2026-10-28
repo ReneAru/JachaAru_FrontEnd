@@ -11,9 +11,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => readToken())
   const [user, setUser] = useState<AuthUser | null>(() => (readToken() ? readUser() : null))
   const [initializing, setInitializing] = useState<boolean>(() => Boolean(readToken()))
+  const [loggedOutManually, setLoggedOutManually] = useState(false)
 
   const logout = useCallback(() => {
     clearSession()
+    setLoggedOutManually(true)
     setToken(null)
     setUser(null)
   }, [])
@@ -21,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
     if (!readToken()) return null
     const me = await getMe()
-    // /usuarios/me no incluye investigadorId: se conserva el del login.
+    // Versiones antiguas de la API no devolvían investigadorId: se conserva el del login.
     const previo = readUser()
     const actualizado: AuthUser = {
       id: me.id,
@@ -29,7 +31,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       apellidos: me.apellidos,
       mail: me.mail,
       rol: me.rol,
-      investigadorId: previo?.id === me.id ? previo.investigadorId : null,
+      investigadorId:
+        me.investigadorId !== undefined ? me.investigadorId : previo?.id === me.id ? previo.investigadorId : null,
     }
     saveUser(actualizado)
     setUser(actualizado)
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(access_token)
     setUser(u)
     setInitializing(false)
+    setLoggedOutManually(false)
     return u
   }, [])
 
@@ -82,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, token, initializing, login, register, logout, refreshUser }),
-    [user, token, initializing, login, register, logout, refreshUser],
+    () => ({ user, token, initializing, loggedOutManually, login, register, logout, refreshUser }),
+    [user, token, initializing, loggedOutManually, login, register, logout, refreshUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
