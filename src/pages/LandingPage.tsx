@@ -7,6 +7,7 @@ import { useAuth } from '../hooks/useAuth'
 import { getResumen } from '../services/catalogo'
 import type { CatalogoResumen } from '../types/api'
 import { formatNumero } from '../lib/consultas'
+import { BookOpen, ChartColumnBig, ChartLine, Database, Landmark, Microscope, ShieldCheck, SlidersHorizontal, Users, Zap } from 'lucide-react'
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -193,12 +194,12 @@ export default function LandingPage() {
               </motion.div>
             </motion.div>
             <motion.div
-              className="hidden md:flex justify-center items-center text-9xl opacity-20"
+              className="hidden md:flex justify-center items-center opacity-20"
               initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
               animate={{ opacity: 0.2, scale: 1, rotate: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              📊
+              <ChartColumnBig className="h-56 w-56" strokeWidth={1} aria-hidden="true" />
             </motion.div>
           </div>
         </div>
@@ -266,13 +267,13 @@ export default function LandingPage() {
               <Card className="p-2">
                 <CardHeader className="flex-col items-center pb-0">
                   <motion.div
-                    className="text-6xl mb-4"
+                    className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50 text-primary"
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ type: "spring", delay: 0.2 }}
                   >
-                    ⚡
+                    <Zap className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
                   </motion.div>
                   <h3 className="text-2xl font-bold">Consulta Rápida</h3>
                 </CardHeader>
@@ -300,13 +301,13 @@ export default function LandingPage() {
               <Card className="p-2">
                 <CardHeader className="flex-col items-center pb-0">
                   <motion.div
-                    className="text-6xl mb-4"
+                    className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50 text-primary"
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ type: "spring", delay: 0.3 }}
                   >
-                    🔍
+                    <SlidersHorizontal className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
                   </motion.div>
                   <h3 className="text-2xl font-bold">Consulta Filtrada</h3>
                 </CardHeader>
@@ -334,13 +335,13 @@ export default function LandingPage() {
               <Card className="p-2">
                 <CardHeader className="flex-col items-center pb-0">
                   <motion.div
-                    className="text-6xl mb-4"
+                    className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50 text-primary"
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ type: "spring", delay: 0.4 }}
                   >
-                    🎯
+                    <Microscope className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
                   </motion.div>
                   <h3 className="text-2xl font-bold">Consulta Compleja</h3>
                 </CardHeader>
@@ -385,25 +386,25 @@ export default function LandingPage() {
             viewport={{ once: true }}
           >
             {[
-              { icon: '👨‍🔬', title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
-              { icon: '⚡', title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
-              { icon: '📊', title: 'Datos de Calidad', desc: 'Información verificada y actualizada de fuentes confiables' },
-              { icon: '📈', title: 'Series Históricas', desc: 'Explora la evolución de cada indicador con gráficos y tablas por año' },
-              { icon: '🔒', title: 'Plataforma Segura', desc: 'Autenticación JWT y protección de datos personales' },
-              { icon: '📖', title: 'Documentación Completa', desc: 'Metodología y fuentes claramente documentadas' },
+              { icon: Users, title: 'Investigadores Expertos', desc: 'Equipo especializado en investigación económica y social de Bolivia' },
+              { icon: Zap, title: 'Respuesta Rápida', desc: 'Tiempos de respuesta optimizados según el tipo de consulta' },
+              { icon: Database, title: 'Datos de Calidad', desc: 'Información verificada y actualizada de fuentes confiables' },
+              { icon: ChartLine, title: 'Series Históricas', desc: 'Explora la evolución de cada indicador con gráficos y tablas por año' },
+              { icon: ShieldCheck, title: 'Plataforma Segura', desc: 'Acceso con cuenta personal y protección de los datos de cada usuario' },
+              { icon: BookOpen, title: 'Documentación Completa', desc: 'Metodología y fuentes claramente documentadas' },
             ].map((feature, idx) => (
               <motion.div key={idx} variants={fadeInUp}>
                 <motion.div whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 300 }}>
                   <Card className="text-center p-4 h-full">
                     <CardBody>
                       <motion.div
-                        className="text-5xl mb-4"
+                        className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-50 text-primary"
                         initial={{ scale: 0, rotate: -180 }}
                         whileInView={{ scale: 1, rotate: 0 }}
                         viewport={{ once: true }}
                         transition={{ type: "spring", delay: idx * 0.1 }}
                       >
-                        {feature.icon}
+                        <feature.icon className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
                       </motion.div>
                       <h4 className="text-xl font-semibold mb-2">{feature.title}</h4>
                       <p className="text-gray-600">{feature.desc}</p>
@@ -428,13 +429,13 @@ export default function LandingPage() {
             <CardBody>
               <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center p-4">
                 <motion.div
-                  className="text-6xl sm:text-9xl opacity-30 text-center"
+                  className="flex justify-center text-primary opacity-30"
                   initial={{ opacity: 0, rotate: -20 }}
                   whileInView={{ opacity: 0.3, rotate: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8 }}
                 >
-                  🏛️
+                  <Landmark className="h-28 w-28 sm:h-40 sm:w-40" strokeWidth={1} aria-hidden="true" />
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, x: 50 }}

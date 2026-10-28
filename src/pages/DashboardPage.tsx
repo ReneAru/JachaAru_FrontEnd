@@ -10,6 +10,7 @@ import { getResumenConsultas, listTodas } from '../services/consultas'
 import type { ConsultaConTipo, ConteoEstados, ResumenConsultas } from '../types/api'
 import { ESTADOS, TIPOS } from '../lib/consultas'
 import { apiError } from '../api/client'
+import { ArrowRight, ChartLine, SlidersHorizontal, Zap } from 'lucide-react'
 
 function totales(resumen: ResumenConsultas | null): ConteoEstados {
   const base: ConteoEstados = { pendiente: 0, en_proceso: 0, respondida: 0, cancelada: 0 }
@@ -92,7 +93,7 @@ export default function DashboardPage() {
                 {esInvestigador ? 'Consultas asignadas recientes' : 'Consultas recientes'}
               </h2>
               <Button size="sm" variant="light" color="primary" onPress={() => navigate('/consultations')}>
-                Ver todas →
+                Ver todas <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
             <Card>
@@ -119,19 +120,19 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <Card isPressable onPress={() => navigate('/consultations/new?tipo=rapidas')} className="hover:scale-105 transition-transform">
             <CardBody className="text-center py-6 sm:py-8">
-              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">⚡</div>
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary" aria-hidden="true"><Zap className="h-7 w-7" strokeWidth={1.75} /></div>
               <h3 className="text-lg sm:text-xl font-semibold">Nueva Consulta Rápida</h3>
             </CardBody>
           </Card>
           <Card isPressable onPress={() => navigate('/consultations/new?tipo=filtros')} className="hover:scale-105 transition-transform">
             <CardBody className="text-center py-6 sm:py-8">
-              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">🔍</div>
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary" aria-hidden="true"><SlidersHorizontal className="h-7 w-7" strokeWidth={1.75} /></div>
               <h3 className="text-lg sm:text-xl font-semibold">Nueva Consulta con Filtro</h3>
             </CardBody>
           </Card>
           <Card isPressable onPress={() => navigate('/estadisticas')} className="hover:scale-105 transition-transform">
             <CardBody className="text-center py-6 sm:py-8">
-              <div className="text-4xl sm:text-5xl mb-3 sm:mb-4" aria-hidden="true">📈</div>
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary" aria-hidden="true"><ChartLine className="h-7 w-7" strokeWidth={1.75} /></div>
               <h3 className="text-lg sm:text-xl font-semibold">Explorar Estadísticas</h3>
             </CardBody>
           </Card>

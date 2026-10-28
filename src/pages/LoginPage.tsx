@@ -6,6 +6,7 @@ import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import { apiError } from '../api/client'
 import { destinoDesde } from '../lib/redirect'
+import { ArrowLeft } from 'lucide-react'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -68,7 +69,7 @@ export default function LoginPage() {
               <Input
                 type="email"
                 label="Correo Electrónico"
-                placeholder="tu@email.com"
+                placeholder="nombre@institucion.bo"
                 autoComplete="email"
                 value={email}
                 onValueChange={setEmail}
@@ -94,7 +95,7 @@ export default function LoginPage() {
 
             <div className="text-center">
               <Link href="/" className="text-gray-600" size="sm">
-                ← Volver al inicio
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al inicio
               </Link>
             </div>
           </CardBody>

@@ -7,6 +7,7 @@ import type { TelegramEstado } from '../types/api'
 import { apiError } from '../api/client'
 import { iniciales, ROL_LABEL } from '../lib/consultas'
 import Loading from '../components/Loading'
+import { Send } from 'lucide-react'
 
 type Msg = { tipo: 'success' | 'danger'; texto: string } | null
 
@@ -208,7 +209,7 @@ function TelegramCard() {
       <CardBody className="p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg sm:text-xl font-bold">
-            <span aria-hidden="true">✈️</span> Notificaciones por Telegram
+            <Send className="h-5 w-5 text-primary" aria-hidden="true" /> Notificaciones por Telegram
           </h2>
           {estado?.habilitado && (
             <Chip size="sm" color={estado.vinculado ? 'success' : 'default'} variant="flat">

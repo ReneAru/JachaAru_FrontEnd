@@ -10,6 +10,7 @@ import { getIndicadores, getSerie } from '../services/catalogo'
 import type { IndicadorCatalogo, Serie } from '../types/api'
 import { apiError } from '../api/client'
 import { formatNumero } from '../lib/consultas'
+import { ChartLine, Search, TrendingDown } from 'lucide-react'
 
 interface Grupo {
   categoria: string
@@ -150,7 +151,7 @@ export default function EstadisticasPage() {
                   isClearable
                   onClear={() => setBusqueda('')}
                   variant="bordered"
-                  startContent={<span aria-hidden="true">🔎</span>}
+                  startContent={<Search className="h-4 w-4 text-aru-gris-400" aria-hidden="true" />}
                 />
                 <p className="text-xs text-gray-500">
                   {grupos.reduce((n, g) => n + g.temas.reduce((m, t) => m + t.indicadores.length, 0), 0)} indicadores
@@ -196,7 +197,7 @@ export default function EstadisticasPage() {
                 <Card>
                   <CardBody>
                     <EmptyState
-                      icon="📈"
+                      icon={ChartLine}
                       title="Selecciona un indicador"
                       description="Elige un indicador de la lista para ver su descripción, cobertura y serie histórica."
                     />
@@ -288,7 +289,7 @@ export default function EstadisticasPage() {
                       {serieLoading ? (
                         <Loading label="Cargando serie…" />
                       ) : puntos.length === 0 ? (
-                        !serieError && <EmptyState icon="📉" title="Sin datos para esta desagregación" />
+                        !serieError && <EmptyState icon={TrendingDown} title="Sin datos para esta desagregación" />
                       ) : (
                         <>
                           <LineChart

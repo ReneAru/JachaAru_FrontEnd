@@ -45,6 +45,7 @@ import {
   tituloConsulta,
 } from '../lib/consultas'
 import { apiError } from '../api/client'
+import { ArrowLeft, Clock, FileQuestion } from 'lucide-react'
 
 function Dato({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -138,7 +139,7 @@ export default function ConsultationDetailPage() {
     return (
       <Card>
         <CardBody>
-          <EmptyState icon="❓" title="Consulta no encontrada" description="La dirección de la consulta no es válida." />
+          <EmptyState icon={FileQuestion} title="Consulta no encontrada" description="La dirección de la consulta no es válida." />
         </CardBody>
       </Card>
     )
@@ -146,7 +147,7 @@ export default function ConsultationDetailPage() {
 
   const volver = (
     <Button variant="bordered" size="sm" onPress={() => navigate('/consultations')}>
-      ← Volver a consultas
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver a consultas
     </Button>
   )
 
@@ -346,7 +347,7 @@ export default function ConsultationDetailPage() {
               <h3 className="text-lg sm:text-xl font-bold mb-4">Respuestas</h3>
               {respuestas.length === 0 ? (
                 <EmptyState
-                  icon="⏳"
+                  icon={Clock}
                   title="Aún no hay respuestas"
                   description={abierta ? 'Te avisaremos cuando el investigador responda.' : undefined}
                 />

@@ -1,6 +1,7 @@
 import { Button, Card, CardBody } from '@heroui/react'
 import { useNavigate } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
+import { ShieldX } from 'lucide-react'
 
 export default function ForbiddenPage() {
   const navigate = useNavigate()
@@ -8,7 +9,7 @@ export default function ForbiddenPage() {
     <Card>
       <CardBody>
         <EmptyState
-          icon="🚫"
+          icon={ShieldX}
           title="Acceso restringido (403)"
           description="Tu cuenta no tiene permisos para ver esta sección."
           action={

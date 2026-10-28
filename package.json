@@ -13,6 +13,7 @@
     "@heroui/react": "^2.8.4",
     "axios": "^1.12.2",
     "framer-motion": "^12.23.22",
+    "lucide-react": "^0.468.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.3"

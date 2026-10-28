@@ -10,6 +10,7 @@ import { listTodas } from '../services/consultas'
 import type { ConsultaConTipo, EstadoConsulta, TipoConsulta } from '../types/api'
 import { ESTADO_INFO, ESTADOS, TIPOS, tituloConsulta } from '../lib/consultas'
 import { apiError } from '../api/client'
+import { Search } from 'lucide-react'
 
 type TabKey = 'todas' | TipoConsulta
 const PAGE_SIZE = 10
@@ -117,7 +118,7 @@ export default function MyConsultationsPage() {
               isClearable
               onClear={() => setBusqueda('')}
               variant="bordered"
-              startContent={<span aria-hidden="true">🔎</span>}
+              startContent={<Search className="h-4 w-4 text-aru-gris-400" aria-hidden="true" />}
             />
             <Select
               aria-label="Filtrar por estado"

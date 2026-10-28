@@ -38,6 +38,7 @@ import { listTodas } from '../services/consultas'
 import type { Categoria, ConsultaConTipo, EstadoConsulta, InvestigadorPayload, InvestigadorPublico, Rol, TipoConsulta, Usuario } from '../types/api'
 import { apiError } from '../api/client'
 import { ESTADO_INFO, ESTADOS, formatFecha, ROL_LABEL, TIPO_INFO, TIPOS } from '../lib/consultas'
+import { Pencil, Trash2 } from 'lucide-react'
 
 const ROLES: Rol[] = ['usuario', 'investigador', 'admin']
 const PAGE_SIZE = 10
@@ -376,7 +377,7 @@ function InvestigadoresTab() {
                           aria-label={`Editar a ${inv.nombre} ${inv.apellido}`}
                           onPress={() => void abrirEditar(inv)}
                         >
-                          ✏️
+                          <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           size="sm"
@@ -389,7 +390,7 @@ function InvestigadoresTab() {
                             deleteModal.onOpen()
                           }}
                         >
-                          🗑️
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>

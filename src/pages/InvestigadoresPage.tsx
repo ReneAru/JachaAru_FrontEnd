@@ -8,6 +8,7 @@ import { getInvestigadores } from '../services/investigadores'
 import type { InvestigadorPublico } from '../types/api'
 import { apiError } from '../api/client'
 import { iniciales } from '../lib/consultas'
+import { Users } from 'lucide-react'
 
 export default function InvestigadoresPage() {
   const [items, setItems] = useState<InvestigadorPublico[]>([])
@@ -44,7 +45,7 @@ export default function InvestigadoresPage() {
         {loading ? (
           <Loading label="Cargando investigadores…" />
         ) : items.length === 0 && !error ? (
-          <EmptyState icon="👩‍🔬" title="Aún no hay investigadores publicados" />
+          <EmptyState icon={Users} title="Aún no hay investigadores publicados" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {items.map((inv) => (

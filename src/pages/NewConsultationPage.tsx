@@ -8,6 +8,7 @@ import type { ConsultaRapida, FiltroResuelto, InvestigadorPublico, Opcion, Opcio
 import { apiError } from '../api/client'
 import { formatNumero, hoyISO, isTipoConsulta, TIPO_INFO } from '../lib/consultas'
 import EstadoChip from '../components/EstadoChip'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 type Nivel = 'categoriaId' | 'temaId' | 'indicadorId' | 'desegregacionId' | 'yearId'
 const NIVELES: Nivel[] = ['categoriaId', 'temaId', 'indicadorId', 'desegregacionId', 'yearId']
@@ -272,7 +273,7 @@ export default function NewConsultationPage() {
                   activo || hecho ? 'bg-primary text-white' : 'bg-gray-300 text-gray-600'
                 }`}
               >
-                {hecho && !activo ? '✓' : n}
+                {hecho && !activo ? <Check className="h-4 w-4" aria-hidden="true" /> : n}
               </div>
               <span className="text-xs sm:text-sm mt-2">{p}</span>
             </li>
@@ -299,7 +300,7 @@ export default function NewConsultationPage() {
                     aria-checked={activo}
                   >
                     <CardBody className="text-center p-6">
-                      <div className="text-6xl mb-4" aria-hidden="true">{TIPO_INFO[c.tipo].icon}</div>
+                      <TipoIcono tipo={c.tipo} />
                       <h3 className="text-xl font-bold mb-2">{TIPO_INFO[c.tipo].label}</h3>
                       <p className="text-gray-600 mb-4">{c.desc}</p>
                       <ul className="text-left text-sm text-gray-600 space-y-1">
@@ -317,7 +318,7 @@ export default function NewConsultationPage() {
                 Cancelar
               </Button>
               <Button color="primary" className="w-full sm:w-auto" isDisabled={!tipo} onPress={() => setStep(2)}>
-                Siguiente Paso →
+                Siguiente paso <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
           </CardBody>
@@ -395,10 +396,10 @@ export default function NewConsultationPage() {
 
             <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4 mt-6 sm:mt-8">
               <Button variant="bordered" className="w-full sm:w-auto" onPress={() => setStep(1)}>
-                ← Anterior
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Anterior
               </Button>
               <Button color="primary" className="w-full sm:w-auto" isDisabled={!datosCompletos} onPress={() => setStep(3)}>
-                Revisar →
+                Revisar <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
           </CardBody>
@@ -450,7 +451,7 @@ export default function NewConsultationPage() {
             )}
             <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4 mt-2">
               <Button variant="bordered" className="w-full sm:w-auto" onPress={() => setStep(2)} isDisabled={enviando}>
-                ← Anterior
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Anterior
               </Button>
               <Button color="primary" className="w-full sm:w-auto" isLoading={enviando} onPress={enviar}>
                 {tipo === 'rapidas' ? 'Obtener dato' : 'Enviar consulta'}
@@ -528,6 +529,15 @@ function FiltroPreview({ filtro, mostrarValor }: { filtro: FiltroResuelto; mostr
           {filtro.ficha.descripcion && <p className="mt-2 text-gray-700 whitespace-pre-line">{filtro.ficha.descripcion}</p>}
         </details>
       )}
+    </div>
+  )
+}
+
+function TipoIcono({ tipo }: { tipo: TipoConsulta }) {
+  const Icon = TIPO_INFO[tipo].icon
+  return (
+    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary" aria-hidden="true">
+      <Icon className="h-7 w-7" strokeWidth={1.75} />
     </div>
   )
 }

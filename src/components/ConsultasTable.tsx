@@ -5,6 +5,7 @@ import type { ConsultaConTipo } from '../types/api'
 import { formatFecha, investigadorDe, nombreInvestigador, tipoKey, tituloConsulta } from '../lib/consultas'
 import EstadoChip from './EstadoChip'
 import TipoConsultaChip from './TipoConsultaChip'
+import { Eye } from 'lucide-react'
 
 type ColKey = 'id' | 'tipo' | 'titulo' | 'solicitante' | 'investigador' | 'estado' | 'fecha' | 'acciones'
 
@@ -80,7 +81,7 @@ export default function ConsultasTable({
             aria-label={`Ver consulta ${consulta.id}`}
             onPress={() => navigate(`/consultations/${tipo}/${consulta.id}`)}
           >
-            👁️
+            <Eye className="h-4 w-4" />
           </Button>
         )
     }

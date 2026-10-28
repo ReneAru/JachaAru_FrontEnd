@@ -19,10 +19,11 @@ import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import type { Rol } from '../types/api'
 import { iniciales, ROL_LABEL } from '../lib/consultas'
+import { ChartLine, CirclePlus, ClipboardList, House, Inbox, LogOut, Settings, UserRound, Users, type LucideIcon } from 'lucide-react'
 
 interface NavItem {
   name: string
-  icon: string
+  icon: LucideIcon
   path: string
   /** Si se define, solo estos roles ven el elemento. */
   roles?: Rol[]
@@ -32,15 +33,15 @@ interface NavItem {
 
 // Única definición de la navegación: la usan la barra lateral, el menú móvil y la barra superior.
 const NAV: NavItem[] = [
-  { name: 'Inicio', icon: '🏠', path: '/dashboard', top: true },
-  { name: 'Mis Consultas', icon: '📊', path: '/consultations', roles: ['usuario'], top: true },
-  { name: 'Consultas', icon: '📊', path: '/consultations', roles: ['admin'], top: true },
-  { name: 'Consultas Asignadas', icon: '📥', path: '/consultations', roles: ['investigador'], top: true },
-  { name: 'Nueva Consulta', icon: '➕', path: '/consultations/new' },
-  { name: 'Estadísticas', icon: '📈', path: '/estadisticas', top: true },
-  { name: 'Investigadores', icon: '👩‍🔬', path: '/investigadores' },
-  { name: 'Administración', icon: '🛠️', path: '/admin', roles: ['admin'], top: true },
-  { name: 'Mi Perfil', icon: '👤', path: '/profile' },
+  { name: 'Inicio', icon: House, path: '/dashboard', top: true },
+  { name: 'Mis Consultas', icon: ClipboardList, path: '/consultations', roles: ['usuario'], top: true },
+  { name: 'Consultas', icon: ClipboardList, path: '/consultations', roles: ['admin'], top: true },
+  { name: 'Consultas Asignadas', icon: Inbox, path: '/consultations', roles: ['investigador'], top: true },
+  { name: 'Nueva Consulta', icon: CirclePlus, path: '/consultations/new' },
+  { name: 'Estadísticas', icon: ChartLine, path: '/estadisticas', top: true },
+  { name: 'Investigadores', icon: Users, path: '/investigadores' },
+  { name: 'Administración', icon: Settings, path: '/admin', roles: ['admin'], top: true },
+  { name: 'Mi Perfil', icon: UserRound, path: '/profile' },
 ]
 
 interface DashboardLayoutProps {
@@ -138,14 +139,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 className="w-full flex items-center gap-3 py-2 text-foreground"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <span className="text-xl" aria-hidden="true">{item.icon}</span>
+                <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{item.name}</span>
               </Link>
             </NavbarMenuItem>
           ))}
           <NavbarMenuItem>
             <button type="button" className="w-full flex items-center gap-3 py-2 text-danger" onClick={handleLogout}>
-              <span className="text-xl" aria-hidden="true">🚪</span>
+              <LogOut className="h-5 w-5" aria-hidden="true" />
               <span>Cerrar Sesión</span>
             </button>
           </NavbarMenuItem>
@@ -157,7 +158,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <nav className="space-y-2" aria-label="Navegación principal">
             {items.map((item) => (
               <NavLink key={`${item.path}-${item.name}`} to={item.path} end className={linkClass}>
-                <span className="text-xl" aria-hidden="true">{item.icon}</span>
+                <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{item.name}</span>
               </NavLink>
             ))}

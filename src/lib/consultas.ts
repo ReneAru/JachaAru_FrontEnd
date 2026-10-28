@@ -1,3 +1,4 @@
+import { Microscope, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react'
 import type {
   Consulta,
   ConsultaCompleja,
@@ -11,10 +12,10 @@ import type {
 
 export const TIPOS: TipoConsulta[] = ['rapidas', 'filtros', 'complejas']
 
-export const TIPO_INFO: Record<TipoConsulta, { label: string; corto: string; icon: string }> = {
-  rapidas: { label: 'Consulta Rápida', corto: 'Rápida', icon: '⚡' },
-  filtros: { label: 'Consulta con Filtro', corto: 'Con filtro', icon: '🔍' },
-  complejas: { label: 'Consulta Compleja', corto: 'Compleja', icon: '🎯' },
+export const TIPO_INFO: Record<TipoConsulta, { label: string; corto: string; icon: LucideIcon }> = {
+  rapidas: { label: 'Consulta Rápida', corto: 'Rápida', icon: Zap },
+  filtros: { label: 'Consulta con Filtro', corto: 'Con filtro', icon: SlidersHorizontal },
+  complejas: { label: 'Consulta Compleja', corto: 'Compleja', icon: Microscope },
 }
 
 export const ESTADOS: EstadoConsulta[] = ['pendiente', 'en_proceso', 'respondida', 'cancelada']

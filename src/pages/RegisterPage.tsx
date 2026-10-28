@@ -6,6 +6,7 @@ import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import { apiError } from '../api/client'
 import { destinoDesde } from '../lib/redirect'
+import { ArrowLeft } from 'lucide-react'
 
 const MIN_PASS = 8
 
@@ -101,7 +102,7 @@ export default function RegisterPage() {
               <Input
                 type="email"
                 label="Correo Electrónico"
-                placeholder="tu@email.com"
+                placeholder="nombre@institucion.bo"
                 autoComplete="email"
                 value={email}
                 onValueChange={setEmail}
@@ -157,7 +158,7 @@ export default function RegisterPage() {
 
             <div className="text-center">
               <Link href="/" className="text-gray-600" size="sm">
-                ← Volver al inicio
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al inicio
               </Link>
             </div>
           </CardBody>
