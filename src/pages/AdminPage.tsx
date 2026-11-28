@@ -30,6 +30,7 @@ import { useSearchParams } from 'react-router-dom'
 import Loading from '../components/Loading'
 import ErrorAlert from '../components/ErrorAlert'
 import ConsultasTable from '../components/ConsultasTable'
+import AsistenteEstadoCard from '../components/AsistenteEstadoCard'
 import { useAuth } from '../hooks/useAuth'
 import { createInvestigador, deleteInvestigador, getInvestigadorDetalle, listUsuarios, updateInvestigador, updateUsuario } from '../services/admin'
 import { getInvestigadores } from '../services/investigadores'
@@ -598,12 +599,12 @@ function ConsultasTab() {
   )
 }
 
-type AdminTab = 'usuarios' | 'investigadores' | 'consultas'
+type AdminTab = 'usuarios' | 'investigadores' | 'consultas' | 'asistente'
 
 export default function AdminPage() {
   const [params, setParams] = useSearchParams()
   const raw = params.get('tab')
-  const tab: AdminTab = raw === 'investigadores' || raw === 'consultas' ? raw : 'usuarios'
+  const tab: AdminTab = raw === 'investigadores' || raw === 'consultas' || raw === 'asistente' ? raw : 'usuarios'
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -624,6 +625,9 @@ export default function AdminPage() {
         </Tab>
         <Tab key="consultas" title="Consultas">
           <ConsultasTab />
+        </Tab>
+        <Tab key="asistente" title="Asistente IA">
+          <AsistenteEstadoCard />
         </Tab>
       </Tabs>
     </div>
