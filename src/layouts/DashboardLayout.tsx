@@ -19,7 +19,7 @@ import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../hooks/useAuth'
 import type { Rol } from '../types/api'
 import { iniciales, ROL_LABEL } from '../lib/consultas'
-import { ChartLine, CirclePlus, ClipboardList, House, LogOut, Settings, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { ChartLine, CirclePlus, ClipboardList, House, LogOut, Settings, Sparkles, UserRound, Users, type LucideIcon } from 'lucide-react'
 
 interface NavItem {
   name: string
@@ -38,6 +38,7 @@ const NAV: NavItem[] = [
   { name: 'Consultas', icon: ClipboardList, path: '/consultations', roles: ['admin', 'investigador'], top: true },
   { name: 'Nueva Consulta', icon: CirclePlus, path: '/consultations/new' },
   { name: 'Estadísticas', icon: ChartLine, path: '/estadisticas', top: true },
+  { name: 'Asistente IA', icon: Sparkles, path: '/asistente' },
   { name: 'Investigadores', icon: Users, path: '/investigadores' },
   { name: 'Administración', icon: Settings, path: '/admin', roles: ['admin'], top: true },
   { name: 'Mi Perfil', icon: UserRound, path: '/profile' },

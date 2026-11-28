@@ -355,3 +355,32 @@ export interface HistorialEntrada {
   detalle: string | null
   actor: string | null
 }
+
+// ---------- Asistente de IA ----------
+export interface MensajeAsistente {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface FuenteAsistente {
+  origen: string
+  origenId: number
+  titulo: string
+  similitud: number
+}
+
+export interface RespuestaAsistente {
+  respuesta: string
+  fuentes: FuenteAsistente[]
+}
+
+export interface EstadoAsistente {
+  proveedor: string
+  modeloChat: string
+  modeloEmbeddings: string
+  disponible: boolean
+  fragmentos: number
+  indexando: boolean
+  ultimaIndexacion: string | null
+  ultimoError: string | null
+}

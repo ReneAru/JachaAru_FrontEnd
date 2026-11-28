@@ -18,6 +18,7 @@ const MyConsultationsPage = lazy(() => import('./pages/MyConsultationsPage'))
 const ConsultationDetailPage = lazy(() => import('./pages/ConsultationDetailPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
+const AsistentePage = lazy(() => import('./pages/AsistentePage'))
 
 function PrivateLayout() {
   return (
@@ -61,6 +62,7 @@ function App() {
           <Route path="/consultations" element={<MyConsultationsPage />} />
           <Route path="/consultations/new" element={<NewConsultationPage />} />
           <Route path="/consultations/:tipo/:id" element={<ConsultationDetailPage />} />
+          <Route path="/asistente" element={<AsistentePage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route
             path="/admin"
