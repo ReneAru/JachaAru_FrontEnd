@@ -113,7 +113,7 @@ export default function MyConsultationsPage() {
           setTab(k as TabKey)
           setPage(1)
         }}
-        classNames={{ tabList: 'flex-wrap' }}
+        classNames={{ base: 'w-full', tabList: 'w-full gap-6 p-0 border-b border-divider overflow-x-auto', tab: 'max-w-fit px-0 h-11', cursor: 'w-full' }}
       >
         <Tab key="todas" title={`Todas (${conteo.todas})`} />
         {TIPOS.map((t) => (

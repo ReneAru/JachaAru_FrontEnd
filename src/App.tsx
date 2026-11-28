@@ -7,6 +7,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import Loading from './components/Loading'
 import DashboardLayout from './layouts/DashboardLayout'
+import PublicLayout from './layouts/PublicLayout'
 
 // Páginas cargadas bajo demanda para aligerar el bundle inicial.
 const EstadisticasPage = lazy(() => import('./pages/EstadisticasPage'))
@@ -38,17 +39,17 @@ function App() {
       <Route
         path="/estadisticas"
         element={
-          <Suspense fallback={<Loading fullScreen />}>
+          <PublicLayout>
             <EstadisticasPage />
-          </Suspense>
+          </PublicLayout>
         }
       />
       <Route
         path="/investigadores"
         element={
-          <Suspense fallback={<Loading fullScreen />}>
+          <PublicLayout>
             <InvestigadoresPage />
-          </Suspense>
+          </PublicLayout>
         }
       />
       <Route path="/catalog" element={<Navigate to="/estadisticas" replace />} />
