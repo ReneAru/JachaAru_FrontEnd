@@ -7,7 +7,7 @@ import type { TelegramEstado } from '../types/api'
 import { apiError } from '../api/client'
 import { iniciales, ROL_LABEL } from '../lib/consultas'
 import Loading from '../components/Loading'
-import { Send } from 'lucide-react'
+import { Info, Mail, Send } from 'lucide-react'
 
 type Msg = { tipo: 'success' | 'danger'; texto: string } | null
 
@@ -171,6 +171,72 @@ function PasswordCard() {
   )
 }
 
+/** Estado de los avisos por correo: activo, o sin cuenta SMTP en el servidor. */
+function CorreoCard() {
+  const { user } = useAuth()
+  const [habilitado, setHabilitado] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let activo = true
+    getTelegram()
+      .then((t) => activo && setHabilitado(t.correoHabilitado ?? null))
+      .catch(() => activo && setHabilitado(null))
+    return () => {
+      activo = false
+    }
+  }, [])
+
+  return (
+    <Card>
+      <CardBody className="p-4 sm:p-6 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg sm:text-xl font-bold">
+            <Mail className="h-5 w-5 text-primary" aria-hidden="true" /> Notificaciones por correo
+          </h2>
+          {habilitado === true && (
+            <Chip size="sm" color="success" variant="flat">
+              Activo
+            </Chip>
+          )}
+          {habilitado === false && (
+            <span className="relative group">
+              <button
+                type="button"
+                className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-warning"
+                aria-describedby="smtp-ayuda"
+              >
+                <Chip
+                  size="sm"
+                  color="warning"
+                  variant="flat"
+                  className="cursor-help"
+                  startContent={<Info className="h-3.5 w-3.5" aria-hidden="true" />}
+                >
+                  Actualmente sin clave SMTP
+                </Chip>
+              </button>
+              <span
+                id="smtp-ayuda"
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full z-20 mt-2 w-72 rounded-lg bg-gray-900 px-3 py-2 text-xs leading-snug text-white shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+              >
+                El servidor todavía no tiene configurada la clave de la cuenta de correo (SMTP). Mientras tanto, los avisos
+                llegan por Telegram y quedan en el historial de cada consulta.
+              </span>
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-gray-600">
+          {habilitado === false
+            ? 'Cuando se configure la cuenta de correo, recibirás los avisos de tus consultas en '
+            : 'Recibes los avisos de tus consultas en '}
+          <span className="font-medium">{user?.mail}</span>.
+        </p>
+      </CardBody>
+    </Card>
+  )
+}
+
 function TelegramCard() {
   const [estado, setEstado] = useState<TelegramEstado | null>(null)
   const [loading, setLoading] = useState(true)
@@ -285,6 +351,7 @@ export default function ProfilePage() {
           {/* key: reinicia el formulario si cambia la cuenta */}
           <DatosCard key={user.id} />
           <PasswordCard />
+          <CorreoCard />
           <TelegramCard />
         </div>
       </div>

@@ -73,6 +73,8 @@ export interface TelegramEstado {
   bot: string | null
   vinculado: boolean
   enlace: string | null
+  /** Si el servidor tiene configurada la cuenta SMTP para enviar correos. */
+  correoHabilitado?: boolean
 }
 
 // ---------- Catálogo ----------

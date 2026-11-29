@@ -42,7 +42,7 @@ export default function AsistenteEstadoCard() {
                 <Chip size="sm" color={estado.disponible ? 'success' : 'danger'} variant="flat" className="mr-2">
                   {estado.disponible ? 'Conectado' : 'Sin conexión'}
                 </Chip>
-                {estado.proveedor} · chat <code>{estado.modeloChat}</code> · embeddings{' '}
+                {estado.proveedor} · chat {estado.modeloChat ? <code>{estado.modeloChat}</code> : 'sin modelo (respuesta directa del catálogo)'} · embeddings{' '}
                 <code>{estado.modeloEmbeddings}</code>
               </p>
               <p className="text-gray-600">
