@@ -25,6 +25,17 @@ const EJEMPLOS = [
   '¿Cómo se mide la brecha de pobreza?',
 ]
 
+/** Muestra las negritas en formato markdown (**texto**) que usan los modelos de lenguaje. */
+function conNegritas(texto: string) {
+  return texto.split(/(\*\*[^*]+\*\*)/g).map((parte, i) =>
+    parte.startsWith('**') && parte.endsWith('**') && parte.length > 4 ? (
+      <strong key={i}>{parte.slice(2, -2)}</strong>
+    ) : (
+      parte
+    ),
+  )
+}
+
 function leerConversacion(): Turno[] {
   try {
     const raw = sessionStorage.getItem(CLAVE)
@@ -165,7 +176,7 @@ export default function AsistenteWidget() {
                 t.role === 'user' ? 'bg-primary text-white' : 'bg-gray-100 text-foreground'
               }`}
             >
-              {t.content}
+              {t.role === 'assistant' ? conNegritas(t.content) : t.content}
               {t.fuentes && t.fuentes.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap gap-1">
                   {t.fuentes.slice(0, 4).map((f) => (

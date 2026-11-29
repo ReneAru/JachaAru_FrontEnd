@@ -678,7 +678,7 @@ export default function ConsultationDetailPage() {
             <>
               <ModalHeader>¿Eliminar la consulta {codigo}?</ModalHeader>
               <ModalBody>
-                <p>La consulta se eliminará de la plataforma.</p>
+                <p>La consulta se eliminará del sistema.</p>
               </ModalBody>
               <ModalFooter>
                 <Button variant="light" onPress={onClose}>

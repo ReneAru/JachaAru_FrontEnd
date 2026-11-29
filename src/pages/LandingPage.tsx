@@ -446,7 +446,7 @@ export default function LandingPage() {
                   <h2 className="text-2xl sm:text-3xl font-bold mb-4">Sobre Fundación ARU</h2>
                   <p className="text-gray-700 mb-4">
                     Fundación ARU es una institución boliviana dedicada a la investigación económica y social.
-                    Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestra plataforma de gestión
+                    Jacha Aru Consultas (que significa "Gran Voz" en aymara) es nuestro sistema de gestión
                     de datos de investigación que permite a investigadores solicitar, gestionar y recibir consultas estadísticas.
                   </p>
                   <p className="text-gray-700 mb-6">

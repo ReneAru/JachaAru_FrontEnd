@@ -72,7 +72,7 @@ export default function DashboardPage() {
           {esInvestigador
             ? 'Tus consultas, las asignadas a ti y aquellas en las que colaboras.'
             : esAdmin
-              ? 'Resumen de todas las consultas de la plataforma.'
+              ? 'Resumen de todas las consultas del sistema.'
               : 'Este es el resumen de tus consultas.'}
         </p>
       </div>
